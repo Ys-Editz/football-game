@@ -1,1 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#030704" />
+  <title>Pro Online Football — 2027 Edition</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --bg: #030704;
+      --panel: rgba(10, 16, 13, .88);
+      --green: #35ff50;
+      --green-soft: #8bff9a;
+      --purple: #a100ff;
+      --purple-light: #c44cff;
+      --white: #f5f7f6;
+      --muted: #aab3ad;
+      --line: rgba(228, 255, 233, .28);
+      --gold: #ffd52a;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0; min-height: 100vh; color: var(--white); background:
+        radial-gradient(ellipse at 52% 14%, rgba(0, 255, 58, .12), transparent 35%),
+        radial-gradient(ellipse at 5% 85%, rgba(0, 255, 65, .10), transparent 30%),
+        linear-gradient(180deg, #020402 0%, #061009 52%, #020503 100%);
+      font-family: Inter, Arial, sans-serif; overflow-x: hidden;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .ambient-lines { position: fixed; inset: 0; pointer-events: none; opacity: .24; z-index: 0; overflow: hidden; }
+    .ambient-lines::before, .ambient-lines::after {
+      content: ''; position: absolute; width: 75vw; height: 75vw; border: 1px solid rgba(53,255,80,.25);
+      transform: rotate(-28deg); top: -42vw; left: 25vw; box-shadow: 0 0 40px rgba(53,255,80,.08), inset 0 0 40px rgba(53,255,80,.04);
+    }
+    .ambient-lines::after { width: 85vw; height: 85vw; top: -44vw; left: 32vw; border-color: rgba(53,255,80,.14); }
+    .app { position: relative; z-index: 1; width: min(1480px, 100%); margin: 0 auto; padding: 18px 28px 30px; }
+    .hidden { display: none !important; }
 
+    /* Loading screen */
+    #loadingScreen {
+      position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at center, #0a2410 0%, #030704 55%, #010201 100%); overflow: hidden;
+    }
+    #loadingScreen::before { content: ''; position: absolute; width: 90vw; height: 90vw; border: 1px solid rgba(53,255,80,.2); border-radius: 50%; box-shadow: 0 0 80px rgba(53,255,80,.12), inset 0 0 80px rgba(53,255,80,.08); animation: pulseRing 3s ease-in-out infinite; }
+    #loadingScreen::after { content: ''; position: absolute; width: 120vw; height: 120vw; border: 1px solid rgba(53,255,80,.10); border-radius: 50%; animation: pulseRing 4s ease-in-out infinite reverse; }
+    .loader-content { position: relative; z-index: 2; width: min(440px, 88vw); text-align: center; }
+    .loader-ball { width: 98px; height: 98px; margin: 0 auto 20px; display: grid; place-items: center; border-radius: 50%; font-size: 49px; background: radial-gradient(circle at 35% 25%, #aaffb2, #21db42 42%, #064411 78%); box-shadow: 0 0 25px rgba(53,255,80,.8), 0 0 90px rgba(53,255,80,.35); animation: floatBall 1.4s ease-in-out infinite; }
+    .brand-title { font: 900 42px/.88 'Barlow Condensed', Impact, sans-serif; letter-spacing: .6px; text-transform: uppercase; text-shadow: 0 0 24px rgba(53,255,80,.32); }
+    .brand-title span { color: var(--green); }
+    .loader-sub { margin-top: 16px; color: #cbd8ce; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; }
+    .loader-track { width: 100%; height: 7px; background: rgba(255,255,255,.12); border-radius: 20px; overflow: hidden; margin: 34px 0 12px; border: 1px solid rgba(255,255,255,.1); }
+    .loader-progress { height: 100%; width: 0; border-radius: 20px; background: linear-gradient(90deg, #0eaf2b, #b3ff40); box-shadow: 0 0 16px var(--green); animation: loadingBar 2.4s ease forwards; }
+    .loader-status { display: flex; justify-content: space-between; color: #a9b8ad; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    @keyframes loadingBar { to { width: 100%; } }
+    @keyframes floatBall { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-9px) rotate(8deg); } }
+    @keyframes pulseRing { 0%,100% { transform: scale(.94); opacity: .35; } 50% { transform: scale(1.04); opacity: .8; } }
+
+    /* Header */
+    .topbar { display: flex; align-items: center; gap: 22px; min-height: 80px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 290px; }
+    .brand-ball { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; filter:drop-shadow(0 0 10px rgba(83,255,112,.35)); }
+    .brand-ball svg { display:block; width:100%; height:100%; }
+    .brand-wordmark { font: 900 28px/.82 'Barlow Condensed', Impact, sans-serif; letter-spacing: -.4px; text-transform: uppercase; }
+    .brand-wordmark span { display: block; }
+    .brand-slashes { width: 72px; height: 80px; margin-left: -14px; border-left: 8px solid rgba(21,255,67,.12); border-right: 8px solid rgba(21,255,67,.1); transform: skew(-39deg); }
+    .resources { display: flex; gap: 22px; margin: 0 auto; }
+    .resource-pill { color: #fff; height: 58px; min-width: 210px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 0 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 17px; background: linear-gradient(145deg, rgba(22,27,25,.9), rgba(5,8,7,.96)); box-shadow: inset 0 1px rgba(255,255,255,.08); font-size: 24px; font-weight: 800; }
+    .resource-left { display: flex; align-items: center; gap: 12px; }
+    .resource-icon { font-size: 31px; }
+    .resource-plus { font-size: 30px; color: white; font-weight: 500; line-height: 1; }
+    .xp-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 3px solid #d028ff; color: #eab5ff; font-size: 17px; font-weight: 900; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: rgba(122,0,185,.2); }
+    .header-actions { display: flex; gap: 18px; }
+    .circle-action { width: 58px; height: 58px; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); color: white; background: radial-gradient(circle at 35% 25%, #252a28, #080a09 70%); display: grid; place-items: center; font-size: 27px; box-shadow: inset 0 1px rgba(255,255,255,.1); transition: .2s; }
+    .circle-action:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+
+    /* Shared panels */
+    .panel { background: linear-gradient(145deg, rgba(19,26,22,.94), rgba(3,7,5,.96)); border: 1px solid rgba(216,255,223,.42); border-radius: 24px; box-shadow: var(--shadow); }
+    .section-title { font: 800 34px/.95 'Barlow Condensed', Impact, sans-serif; text-transform: uppercase; margin: 0; }
+    .eyebrow { color: var(--purple-light); text-transform: uppercase; letter-spacing: 1.8px; font-size: 12px; font-weight: 900; }
+    .muted { color: var(--muted); }
+    .green-glow { color: var(--green); text-shadow: 0 0 16px rgba(53,255,80,.45); }
+    .primary-btn { border: 0; border-radius: 15px; padding: 13px 23px; background: linear-gradient(120deg, #7a00ee, #bd00ff); color: white; font-weight: 900; font-size: 15px; box-shadow: 0 7px 24px rgba(145,0,255,.25), inset 0 1px rgba(255,255,255,.2); transition: transform .18s, filter .18s; }
+    .primary-btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+    .secondary-btn { border: 1px solid rgba(255,255,255,.3); border-radius: 13px; padding: 11px 17px; color: white; background: rgba(255,255,255,.07); font-weight: 700; }
+    .secondary-btn:hover { border-color: var(--green); color: var(--green); }
+    .green-btn { border: 0; border-radius: 13px; padding: 12px 18px; background: linear-gradient(110deg, #0f9e31, #3cff56); color: #021005; font-weight: 900; }
+    .purple-tag { display: inline-flex; align-items: center; border-radius: 6px; padding: 4px 8px; color: #f4d8ff; background: rgba(161,0,255,.22); border: 1px solid rgba(196,76,255,.55); font-size: 11px; text-transform: uppercase; font-weight: 900; letter-spacing: 1px; }
+
+    /* Team selection */
+    #teamSelectView { padding: 22px 4px 40px; }
+    .select-hero { padding: 30px; margin-bottom: 18px; position: relative; overflow: hidden; min-height: 178px; background: radial-gradient(ellipse at 85% 35%, rgba(22,255,62,.2), transparent 35%), linear-gradient(115deg, rgba(13,24,16,.96), rgba(4,8,5,.96)); }
+    .select-hero::after { content: '⚽'; position: absolute; right: 8%; top: 5px; font-size: 125px; opacity: .1; transform: rotate(-18deg); }
+    .select-hero h1 { font: 900 clamp(34px,5vw,54px)/.95 'Barlow Condensed', Impact, sans-serif; text-transform: uppercase; margin: 9px 0; }
+    .select-hero p { color: #bdc9c0; max-width: 650px; margin: 0; }
+    .league-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+    .league-tab { padding: 11px 18px; color: #c8d3cb; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.17); border-radius: 12px; font-weight: 800; }
+    .league-tab.active { color: #071109; background: var(--green); border-color: var(--green); box-shadow: 0 0 20px rgba(53,255,80,.2); }
+    .team-search { margin-left: auto; min-width: min(280px,100%); padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: white; outline: none; }
+    .team-search:focus { border-color: var(--green); }
+    .team-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+    .team-card { display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 12px; border-radius: 15px; border: 1px solid rgba(255,255,255,.16); color: white; background: linear-gradient(145deg, rgba(24,34,28,.9), rgba(5,9,7,.96)); text-align: left; transition: .18s; }
+    .team-card:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 8px 25px rgba(39,255,74,.12); }
+    .team-card.selected { border-color: var(--green); background: linear-gradient(145deg, rgba(18,73,31,.8), rgba(5,20,9,.96)); }
+    .team-crest { width: 47px; height: 47px; flex: 0 0 47px; display: grid; place-items: center; border-radius: 14px 14px 17px 17px; border: 1px solid rgba(255,255,255,.38); background: linear-gradient(145deg, #263c2b, #0d1710); color: #e8ffe9; font: 900 16px 'Barlow Condensed', sans-serif; box-shadow: inset 0 1px rgba(255,255,255,.14); }
+    .team-info strong { display: block; font-size: 13px; line-height: 1.2; }
+    .team-info small { display: block; margin-top: 4px; color: #91a098; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+    .select-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 18px 3px; color: var(--muted); font-size: 13px; }
+    .selected-team-label { color: white; font-weight: 800; }
+
+    /* Home hero */
+    .hero-event { min-height: 438px; padding: 30px 34px; overflow: hidden; position: relative; display: grid; grid-template-columns: minmax(270px, 1.2fr) minmax(500px, 2fr) 120px; gap: 18px; align-items: center; border: 1px solid rgba(78,255,105,.75); border-radius: 32px; background:
+      radial-gradient(ellipse at 70% 45%, rgba(20,255,55,.24), transparent 37%),
+      linear-gradient(112deg, rgba(0,8,2,.98) 0%, rgba(0,22,5,.86) 44%, rgba(0,5,2,.98) 100%);
+      box-shadow: 0 0 22px rgba(53,255,80,.12), inset 0 0 35px rgba(53,255,80,.08);
+    }
+    .hero-event::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .48; background: repeating-linear-gradient(155deg, transparent 0 29px, rgba(53,255,80,.12) 30px 32px, transparent 34px 68px); mask-image: linear-gradient(90deg, transparent 5%, #000 45%, #000 100%); }
+    .hero-event::after { content: ''; position: absolute; width: 90%; height: 130px; left: 25%; bottom: -72px; transform: perspective(180px) rotateX(50deg); border: 1px solid rgba(53,255,80,.45); box-shadow: 0 0 55px rgba(53,255,80,.2); }
+    .hero-copy { position: relative; z-index: 2; max-width: 340px; }
+    .hero-copy .eyebrow { font-size: 17px; }
+    .hero-copy h1 { margin: 8px 0 10px; font: 900 clamp(40px,4.5vw,64px)/.93 'Barlow Condensed', Impact, sans-serif; letter-spacing: -1px; }
+    .event-timer { color: #bd35ff; font-weight: 900; margin: 13px 0; font-size: 14px; }
+    .hero-copy p { color: #d6dfd8; line-height: 1.55; margin: 0 0 18px; font-size: 15px; }
+    .hero-copy .primary-btn { min-width: 210px; font-size: 17px; padding: 15px 24px; }
+    .featured-cards { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 18px; min-width: 0; }
+    .player-card { --card-glow: #38ff53; position: relative; width: min(31%, 230px); min-width: 145px; height: 330px; border: 2px solid rgba(67,255,91,.78); border-radius: 14px; overflow: hidden; background: linear-gradient(160deg, #102f15, #061008 65%, #020503); box-shadow: 0 0 22px rgba(53,255,80,.3), inset 0 0 18px rgba(53,255,80,.12); isolation: isolate; }
+    .player-card::before { content:''; position:absolute; inset:0; z-index:-1; background: repeating-linear-gradient(130deg, transparent 0 17px, rgba(64,255,86,.12) 18px 20px, transparent 21px 35px); }
+    .player-card.epic-card { --card-glow: #b72cff; border-color: rgba(201,63,255,.9); box-shadow: 0 0 25px rgba(176,34,255,.34), inset 0 0 20px rgba(176,34,255,.16); background: linear-gradient(160deg, #371052, #0c0613 68%, #030206); }
+    .card-rating { position: absolute; top: 10px; left: 12px; z-index: 3; font: 900 34px/.9 'Barlow Condensed', Impact, sans-serif; text-shadow: 0 2px 7px #000; }
+    .card-pos { position: absolute; top: 48px; left: 13px; z-index: 3; font-weight: 900; font-size: 16px; text-shadow: 0 2px 7px #000; }
+    .card-flag { position: absolute; top: 76px; left: 12px; z-index: 3; font-size: 25px; filter: drop-shadow(0 2px 4px black); }
+    .card-photo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 23%; opacity: .95; mix-blend-mode: normal; object-position:center 18%; mask-image: linear-gradient(180deg, #000 5%, #000 65%, transparent 100%); }
+    .card-fallback { position:absolute; inset:35px 0 0; display:grid; place-items:center; font-size:95px; opacity:.45; }
+    .card-bottom { position: absolute; z-index: 3; bottom: 10px; left: 5px; right: 5px; text-align: center; text-shadow: 0 2px 6px #000; }
+    .card-name { font: 800 19px/1 'Barlow Condensed', Impact, sans-serif; white-space: nowrap; }
+    .card-stars { color: var(--gold); font-size: 20px; letter-spacing: 2px; margin-top: 10px; text-shadow: 0 2px 5px #000; }
+    .pack-stand { position: relative; z-index: 2; height: 270px; display: grid; place-items: center; perspective: 700px; }
+    .pack-art { width: 115px; height: 220px; position: relative; transform: rotateY(-17deg) rotateZ(5deg); border: 2px solid #8c31ff; border-radius: 8px; background: linear-gradient(145deg, #311050, #080713 65%, #17002c); box-shadow: 0 0 22px rgba(165,28,255,.4), 13px 10px 0 -5px #161020, 23px 18px 0 -9px #08080c; padding: 17px 10px; }
+    .pack-art::before { content:''; position:absolute; inset:0; background: repeating-linear-gradient(145deg, transparent 0 14px, rgba(199,92,255,.2) 15px 17px, transparent 18px 32px); }
+    .pack-art .pack-label { position: relative; font-size: 10px; font-weight: 900; font-style: italic; }
+    .pack-art .pack-name { position: relative; margin-top: 55px; font: 900 20px/.95 'Barlow Condensed', Impact, sans-serif; color: #d98dff; text-transform: uppercase; }
+    .carousel-dots { position: absolute; z-index: 3; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; }
+    .carousel-dot { width: 12px; height: 12px; border-radius: 50%; background: #aeb8b0; border: 0; padding: 0; }
+    .carousel-dot.active { background: var(--purple); box-shadow: 0 0 12px var(--purple); }
+    .hero-arrow { position: absolute; z-index: 4; top: 45%; border: 0; background: transparent; color: white; font-size: 38px; padding: 0 9px; }
+    .hero-arrow.left { left: 4px; }
+    .hero-arrow.right { right: 4px; }
+
+    /* Home tiles */
+    .home-tiles { display: grid; grid-template-columns: repeat(4,1fr); gap: 22px; padding: 44px 4%; }
+    .feature-tile { min-height: 265px; overflow: hidden; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 20px 14px; border-radius: 22px; border: 1px solid rgba(223,255,229,.55); background: linear-gradient(155deg, rgba(19,26,22,.95), rgba(3,8,5,.98)); box-shadow: 0 9px 26px rgba(0,0,0,.28); transition: .2s; cursor: pointer; }
+    .feature-tile:hover { transform: translateY(-5px); border-color: var(--green); box-shadow: 0 13px 30px rgba(53,255,80,.12); }
+    .feature-tile h3 { position: relative; z-index: 2; margin: 0 0 4px; font: 900 29px/.9 'Barlow Condensed', Impact, sans-serif; }
+    .feature-tile p { position: relative; z-index: 2; margin: 7px 0 0; max-width: 215px; font-size: 13px; line-height: 1.45; color: #e0e9e2; }
+    .tile-art { position: absolute; right: 5px; bottom: -18px; width: 68%; height: 68%; display: grid; place-items: center; font-size: 100px; filter: drop-shadow(0 0 20px rgba(36,255,72,.35)); }
+    .tile-art.ball { font-size: 125px; color: #a400ff; text-shadow: 0 0 30px #a100ff; transform: rotate(-15deg); }
+    .tile-art.pitch { width: 100%; height: 64%; right: 0; bottom: 0; font-size: 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.3)), repeating-linear-gradient(90deg, rgba(40,190,72,.25) 0 12%, rgba(11,80,30,.25) 12% 24%); border-top: 1px solid rgba(255,255,255,.4); transform: perspective(180px) rotateX(35deg) scale(1.2); }
+    .tile-art.pitch::before { content:''; position:absolute; inset:12% 8%; border:1px solid rgba(255,255,255,.45); }
+    .tile-art.pitch::after { content:''; position:absolute; width:36%; height:35%; left:32%; top:32%; border:1px solid rgba(255,255,255,.5); border-radius:50%; }
+    .tile-art.shop { font-size: 80px; color: #cd68ff; text-shadow: 0 0 18px #8700ff; }
+    .tile-art.missions { font-size: 86px; color: #d451ff; text-shadow: 0 0 17px #8b00ff; }
+    .tile-arrow { position: absolute; right: 15px; bottom: 12px; z-index: 3; font-size: 32px; line-height: 1; }
+    .tile-streak { position:absolute; inset:auto -30px 0 -20px; height:35%; background:repeating-linear-gradient(160deg, transparent 0 16px, rgba(49,255,77,.25) 17px 19px, transparent 20px 36px); transform:skewY(-8deg); }
+
+    /* Bottom nav */
+    .bottom-nav { width: min(960px, 88%); min-height: 72px; margin: 0 auto 4px; display: flex; align-items: center; justify-content: space-around; gap: 4px; padding: 7px 18px; border: 1px solid rgba(255,255,255,.35); border-radius: 48px; background: rgba(21,23,24,.94); box-shadow: 0 8px 24px rgba(0,0,0,.36), inset 0 1px rgba(255,255,255,.09); }
+    .nav-btn { display:flex; flex:1; align-items:center; justify-content:center; gap: 12px; min-height: 52px; padding: 7px; border:0; border-right:1px solid rgba(255,255,255,.24); background:transparent; color:#f2f4f2; font:800 17px 'Barlow Condensed', Impact,sans-serif; text-transform:uppercase; transition:.15s; }
+    .nav-btn:last-child { border-right:0; }
+    .nav-btn .nav-icon { font-size: 25px; }
+    .nav-btn.active { color: var(--purple); text-shadow:0 0 13px rgba(161,0,255,.5); }
+    .nav-btn:hover { color: var(--green); }
+
+    /* Inner pages */
+    .inner-page { min-height: 620px; padding: 26px; margin: 10px 0 26px; }
+    .page-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:25px; }
+    .page-head h1 { font:900 clamp(36px,5vw,54px)/.9 'Barlow Condensed',Impact,sans-serif; text-transform:uppercase; margin:8px 0; }
+    .page-head p { color:var(--muted); margin:8px 0 0; }
+    .team-edit-grid { display:grid; grid-template-columns: minmax(250px,.8fr) minmax(320px,1.5fr); gap:22px; }
+    .subpanel { padding:22px; border-radius:18px; border:1px solid rgba(255,255,255,.16); background:rgba(0,0,0,.22); }
+    .club-crest-large { width:100px; height:110px; margin:10px auto 14px; display:grid; place-items:center; clip-path:polygon(8% 0,92% 0,100% 70%,50% 100%,0 70%); border:1px solid rgba(255,255,255,.3); background:linear-gradient(145deg,#184e27,#07170b); font:900 30px 'Barlow Condensed',sans-serif; box-shadow:0 0 25px rgba(53,255,80,.2); }
+    .club-summary { text-align:center; }
+    .club-summary h2 { font:900 27px 'Barlow Condensed',Impact,sans-serif; margin:0; }
+    .club-summary p { color:var(--muted); font-size:12px; margin:5px 0 18px; }
+    .field-label { display:block; color:#b7c4ba; font-size:11px; text-transform:uppercase; font-weight:900; letter-spacing:1.1px; margin:14px 0 7px; }
+    .text-field, .select-field { width:100%; color:white; background:#080e0a; border:1px solid rgba(255,255,255,.2); padding:12px 13px; border-radius:10px; outline:none; }
+    .text-field:focus, .select-field:focus { border-color:var(--green); }
+    .formation-pitch { position:relative; min-height:390px; border:1px solid rgba(105,255,127,.4); border-radius:15px; overflow:hidden; background:linear-gradient(90deg,rgba(20,95,39,.45) 0 50%,rgba(8,65,26,.45) 50% 100%), repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 48px); }
+    .formation-pitch::before { content:''; position:absolute; inset:14px; border:1px solid rgba(255,255,255,.4); }
+    .formation-pitch::after { content:''; position:absolute; left:50%; top:14px; bottom:14px; border-left:1px solid rgba(255,255,255,.35); }
+    .pitch-circle { position:absolute; width:110px; height:110px; border:1px solid rgba(255,255,255,.35); border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); }
+    .formation-slots { position:absolute; inset:22px; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); align-items:center; justify-items:center; gap:7px; }
+    .slot { width:74px; min-height:61px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px dashed rgba(255,255,255,.65); border-radius:10px; background:rgba(1,12,4,.56); color:#e9f4eb; font-size:10px; text-align:center; }
+    .slot b { display:block; font-size:16px; color:var(--green); }
+    .slot small { color:#bdc9bf; font-size:9px; }
+    .pitch-note { margin:13px 0 0; font-size:12px; color:var(--muted); }
+
+    .shop-layout { display:grid; grid-template-columns:minmax(260px,.9fr) minmax(340px,1.4fr); gap:24px; align-items:stretch; }
+    .shop-pack-panel { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; min-height:360px; padding:22px 14px; border:1px solid rgba(189,74,255,.6); border-radius:19px; background:radial-gradient(ellipse at center,rgba(127,0,200,.24),transparent 65%),#08060d; overflow:hidden; }
+    .legend-preview-title { color:#dba3ff; font:900 17px 'Barlow Condensed',Impact,sans-serif; letter-spacing:1.3px; text-transform:uppercase; text-align:center; }
+    .legend-preview-cards { display:flex; align-items:flex-end; justify-content:center; gap:8px; width:100%; }
+    .legend-preview-cards .player-card.small-card { width:clamp(76px,8vw,104px); min-width:0; height:150px; border-radius:9px; }
+    .legend-preview-cards .card-rating { top:7px; left:8px; font-size:25px; }
+    .legend-preview-cards .card-pos { top:34px; left:9px; font-size:11px; }
+    .legend-preview-cards .card-flag { top:52px; left:8px; font-size:17px; }
+    .legend-preview-cards .card-fallback { font-size:42px; inset:25px 0 0; }
+    .legend-preview-cards .card-name { font-size:12px; }
+    .legend-preview-cards .card-stars { font-size:10px; margin-top:5px; letter-spacing:1px; }
+    .shop-pack-art { width:180px; height:275px; position:relative; padding:22px; border:2px solid #b73dff; border-radius:12px; background:linear-gradient(145deg,#5a1682,#10061c 70%); transform:rotate(-5deg); box-shadow:0 0 45px rgba(179,36,255,.35), 18px 14px 0 -8px #21102e, 30px 22px 0 -14px #11091c; }
+    .shop-pack-art::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(140deg,transparent 0 19px,rgba(220,139,255,.2) 20px 22px,transparent 23px 40px); }
+    .shop-pack-art strong { position:relative; z-index:1; font:900 15px 'Barlow Condensed',Impact,sans-serif; font-style:italic; }
+    .shop-pack-art span { position:relative; z-index:1; display:block; margin-top:85px; font:900 31px/.95 'Barlow Condensed',Impact,sans-serif; color:#e9baff; }
+    .odds-list { display:grid; gap:12px; margin:20px 0; }
+    .odds-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
+    .odds-left { display:flex; align-items:center; gap:10px; font-weight:800; }
+    .tier-dot { width:12px; height:12px; border-radius:4px; background:#43e45f; box-shadow:0 0 10px currentColor; }
+    .tier-dot.rare { background:#4b9fff; color:#4b9fff; }
+    .tier-dot.epic { background:#be42ff; color:#be42ff; }
+    .odds-row strong { font-size:19px; }
+    .odds-row small { display:block; color:var(--muted); font-size:11px; font-weight:500; }
+
+    .mission-card { display:flex; align-items:center; gap:18px; padding:22px; border:1px solid rgba(53,255,80,.35); border-radius:18px; background:linear-gradient(115deg,rgba(18,66,28,.35),rgba(0,0,0,.26)); }
+    .mission-icon { width:65px; height:65px; flex:0 0 65px; display:grid; place-items:center; border-radius:16px; background:rgba(161,0,255,.17); border:1px solid rgba(199,69,255,.55); font-size:32px; }
+    .mission-content { flex:1; }
+    .mission-content h3 { margin:0 0 5px; font:900 25px 'Barlow Condensed',Impact,sans-serif; }
+    .mission-content p { color:var(--muted); margin:0; font-size:13px; }
+    .reward-pill { color:#ffe082; font-weight:900; margin-top:8px; font-size:13px; }
+    .claimed-btn { background:#1b2b20; color:#9dac9f; border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:12px 17px; font-weight:900; cursor:default; }
+
+    .coming-soon { min-height:500px; display:grid; place-items:center; text-align:center; background:radial-gradient(ellipse at center,rgba(26,255,71,.12),transparent 55%); }
+    .coming-soon .big-icon { font-size:70px; margin-bottom:14px; filter:drop-shadow(0 0 20px rgba(53,255,80,.25)); }
+    .coming-soon h1 { font:900 clamp(42px,6vw,68px)/.9 'Barlow Condensed',Impact,sans-serif; margin:0; text-transform:uppercase; }
+    .coming-soon p { color:var(--muted); max-width:430px; line-height:1.6; }
+    .work-card { max-width:560px; padding:35px 24px; text-align:center; margin:55px auto; border:1px solid rgba(53,255,80,.35); border-radius:22px; background:radial-gradient(ellipse at top,rgba(53,255,80,.13),transparent 60%),rgba(0,0,0,.25); }
+    .work-card .construction { font-size:64px; }
+    .work-card h1 { font:900 48px/.9 'Barlow Condensed',Impact,sans-serif; text-transform:uppercase; margin:15px 0 10px; }
+    .work-card p { color:var(--muted); line-height:1.6; }
+
+    /* Modal */
+    .modal-backdrop { position:fixed; inset:0; z-index:500; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.78); backdrop-filter:blur(9px); }
+    .modal { width:min(650px,100%); max-height:min(90vh,850px); overflow:auto; padding:25px; border:1px solid rgba(53,255,80,.48); border-radius:22px; background:linear-gradient(145deg,#101b13,#050806 72%); box-shadow:0 25px 80px rgba(0,0,0,.65),0 0 35px rgba(53,255,80,.1); }
+    .modal-head { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:18px; }
+    .modal-head h2 { font:900 33px 'Barlow Condensed',Impact,sans-serif; text-transform:uppercase; margin:0; }
+    .close-modal { width:36px; height:36px; border:1px solid rgba(255,255,255,.2); border-radius:50%; background:rgba(255,255,255,.08); color:white; font-size:20px; }
+    .modal-featured { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:16px 0; }
+    .modal-featured .player-card { width:135px; min-width:135px; height:205px; }
+    .modal-featured .card-rating { font-size:25px; }
+    .modal-featured .card-pos { top:39px; font-size:12px; }
+    .modal-featured .card-flag { top:60px; font-size:19px; }
+    .modal-featured .card-name { font-size:15px; }
+    .modal-featured .card-stars { font-size:14px; margin-top:6px; }
+    .modal-note { color:var(--muted); font-size:13px; line-height:1.55; }
+    .reveal-area { display:grid; place-items:center; min-height:260px; margin:16px 0; }
+    .reveal-area .player-card { width:195px; height:285px; }
+    .reveal-area .card-rating { font-size:36px; }
+    .reveal-area .card-name { font-size:20px; }
+    .reveal-area .card-stars { font-size:19px; }
+    .reveal-shimmer { color:var(--purple-light); font:900 30px 'Barlow Condensed',Impact,sans-serif; text-align:center; animation:revealPulse .7s ease-in-out infinite alternate; }
+    @keyframes revealPulse { to { text-shadow:0 0 22px #c14bff; transform:scale(1.05); } }
+    .modal-actions { display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .toast { position:fixed; left:50%; bottom:25px; z-index:900; transform:translate(-50%,20px); opacity:0; pointer-events:none; padding:12px 18px; border-radius:12px; background:#eaffec; color:#071409; font-size:13px; font-weight:900; box-shadow:0 7px 24px rgba(0,0,0,.4); transition:.25s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .small-note { color:#839087; font-size:11px; line-height:1.5; }
+
+    @media (max-width: 1050px) {
+      .brand { min-width:220px; }
+      .brand-slashes { display:none; }
+      .resources { gap:9px; }
+      .resource-pill { min-width:145px; }
+      .hero-event { grid-template-columns:minmax(220px, .85fr) minmax(430px,1.5fr); }
+      .pack-stand { display:none; }
+      .team-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .home-tiles { padding-left:0; padding-right:0; gap:14px; }
+    }
+    @media (max-width: 760px) {
+      .app { padding:12px 13px 24px; }
+      .topbar { flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+      .brand { min-width:0; flex:1; }
+      .brand-wordmark { font-size:23px; }
+      .coin-stack { font-size:28px; }
+      .resources { order:3; width:100%; margin:0; }
+      .resource-pill { flex:1; min-width:0; height:48px; font-size:18px; }
+      .resource-icon { font-size:24px; }
+      .xp-icon { width:32px; height:32px; font-size:14px; }
+      .header-actions { gap:7px; }
+      .circle-action { width:42px; height:42px; font-size:20px; }
+      .hero-event { grid-template-columns:1fr; padding:24px 22px 42px; min-height:0; gap:20px; }
+      .hero-copy { max-width:none; }
+      .hero-copy h1 { font-size:49px; }
+      .featured-cards { justify-content:flex-start; gap:9px; overflow:visible; }
+      .player-card { width:31%; min-width:0; height:220px; border-radius:11px; }
+      .card-rating { font-size:27px; top:8px; left:8px; }
+      .card-pos { top:38px; left:9px; font-size:12px; }
+      .card-flag { top:59px; left:8px; font-size:19px; }
+      .card-name { font-size:14px; }
+      .card-stars { font-size:14px; margin-top:6px; }
+      .carousel-dots { bottom:11px; }
+      .home-tiles { grid-template-columns:repeat(2,1fr); padding:20px 0 26px; gap:11px; }
+      .feature-tile { min-height:215px; padding:15px; }
+      .feature-tile h3 { font-size:25px; }
+      .feature-tile p { font-size:11px; }
+      .tile-art { font-size:75px; }
+      .tile-art.ball { font-size:94px; }
+      .bottom-nav { width:100%; padding:6px 8px; min-height:60px; }
+      .nav-btn { font-size:13px; gap:5px; min-height:48px; flex-direction:column; }
+      .nav-btn .nav-icon { font-size:19px; }
+      .team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .team-card { padding:9px; min-height:70px; gap:8px; }
+      .team-crest { width:39px; height:41px; flex-basis:39px; font-size:13px; }
+      .team-info strong { font-size:11px; }
+      .team-search { margin-left:0; width:100%; }
+      .select-hero { padding:22px; }
+      .team-edit-grid, .shop-layout { grid-template-columns:1fr; }
+      .inner-page { padding:17px; min-height:550px; }
+      .formation-pitch { min-height:320px; }
+      .slot { width:58px; min-height:53px; }
+    }
+    @media (max-width: 390px) {
+      .player-card { height:190px; }
+      .card-rating { font-size:23px; }
+      .card-name { font-size:12px; }
+      .card-stars { font-size:12px; }
+      .hero-copy h1 { font-size:43px; }
+      .home-tiles { grid-template-columns:1fr 1fr; }
+    }
+
+
+    /* My Team screen: pitch-first squad layout based on the supplied reference */
+    #myTeamView { padding: 0; overflow: hidden; background: linear-gradient(145deg,rgba(5,10,8,.98),rgba(1,4,3,.99)); }
+    .myteam-screen { min-height: 710px; padding: 17px; background: radial-gradient(ellipse at 52% 38%,rgba(34,255,80,.08),transparent 55%),linear-gradient(180deg,rgba(4,8,6,.96),rgba(2,5,3,.98)); }
+    .myteam-topbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:15px; }
+    .myteam-top-title { display:flex; align-items:center; gap:14px; min-width:0; }
+    .myteam-back { width:38px; height:38px; flex:0 0 38px; border:1px solid rgba(255,255,255,.18); border-radius:50%; color:#fff; background:rgba(255,255,255,.08); font-size:22px; }
+    .myteam-top-title h1 { margin:0; font:900 30px/.9 'Barlow Condensed',Impact,sans-serif; letter-spacing:.4px; text-transform:uppercase; }
+    .myteam-top-title small { display:block; color:#93a49a; margin-top:5px; font-size:10px; letter-spacing:1.2px; text-transform:uppercase; }
+    .myteam-top-actions { display:flex; align-items:center; gap:8px; }
+    .myteam-top-actions button { border:1px solid rgba(255,255,255,.17); border-radius:10px; padding:9px 12px; color:#eaf3ec; background:rgba(255,255,255,.06); font-size:11px; font-weight:900; letter-spacing:.4px; }
+    .myteam-top-actions button:hover { border-color:var(--green); color:var(--green); }
+    .myteam-layout { display:grid; grid-template-columns:205px minmax(0,1fr); gap:13px; align-items:stretch; }
+    .myteam-sidebar { padding:13px; border:1px solid rgba(255,255,255,.18); border-radius:15px; background:linear-gradient(160deg,rgba(22,27,25,.95),rgba(4,7,6,.97)); box-shadow:0 12px 32px rgba(0,0,0,.35); }
+    .myteam-club-heading { display:flex; align-items:center; gap:10px; padding-bottom:13px; border-bottom:1px solid rgba(255,255,255,.12); }
+    .myteam-club-crest { width:54px; height:58px; flex:0 0 54px; display:grid; place-items:center; clip-path:polygon(8% 0,92% 0,100% 70%,50% 100%,0 70%); color:white; background:linear-gradient(145deg,#166d35,#07180d); border:1px solid rgba(255,255,255,.35); font:900 17px 'Barlow Condensed',Impact,sans-serif; text-shadow:0 2px 4px #000; box-shadow:0 0 18px rgba(53,255,80,.22); }
+    .myteam-club-heading strong { display:block; font:900 18px/1.02 'Barlow Condensed',Impact,sans-serif; text-transform:uppercase; }
+    .myteam-club-heading span { display:block; margin-top:5px; color:#9aa69f; font-size:9px; text-transform:uppercase; letter-spacing:.65px; }
+    .myteam-overall-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:13px 0 11px; }
+    .myteam-overall-row small { display:block; color:#9eaaa1; font-size:9px; font-weight:800; letter-spacing:1px; }
+    .myteam-overall { min-width:53px; padding:6px 8px; border:1px solid rgba(255,220,106,.8); border-radius:8px; color:#ffe083; background:linear-gradient(145deg,rgba(130,88,18,.55),rgba(32,22,7,.8)); font:900 24px/.9 'Barlow Condensed',Impact,sans-serif; text-align:center; }
+    .myteam-meta { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,.08); color:#a9b4ad; font-size:10px; }
+    .myteam-meta b { color:#f5f7f5; font-size:10px; text-align:right; }
+    .myteam-menu { display:grid; gap:6px; margin-top:14px; }
+    .myteam-menu button { display:flex; align-items:center; gap:9px; width:100%; padding:10px 9px; border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#eef5ef; background:linear-gradient(100deg,rgba(255,255,255,.1),rgba(255,255,255,.035)); font-size:10px; font-weight:900; text-align:left; }
+    .myteam-menu button:first-child { border-color:rgba(53,255,80,.35); background:linear-gradient(100deg,rgba(12,130,43,.65),rgba(8,37,17,.75)); }
+    .myteam-menu button:hover { border-color:var(--green); color:var(--green); }
+    .myteam-main { min-width:0; }
+    .myteam-pitch { position:relative; min-height:515px; overflow:hidden; border:1px solid rgba(120,255,145,.45); border-radius:15px; background:
+      radial-gradient(ellipse at 50% -8%,rgba(255,255,255,.2),transparent 35%),
+      repeating-linear-gradient(90deg,rgba(31,112,51,.25) 0 11.1%,rgba(9,59,26,.25) 11.1% 22.2%),
+      linear-gradient(180deg,#123d20,#092b16 50%,#0b361b); box-shadow:inset 0 0 40px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.25); }
+    .myteam-pitch::before { content:''; position:absolute; inset:16px 20px; border:1px solid rgba(255,255,255,.48); pointer-events:none; }
+    .myteam-pitch::after { content:''; position:absolute; top:16px; bottom:16px; left:50%; border-left:1px solid rgba(255,255,255,.35); pointer-events:none; }
+    .myteam-pitch-markings { position:absolute; width:118px; height:118px; left:50%; top:50%; transform:translate(-50%,-50%); border:1px solid rgba(255,255,255,.36); border-radius:50%; pointer-events:none; }
+    .myteam-pitch-markings::after { content:''; position:absolute; width:8px; height:8px; border:1px solid rgba(255,255,255,.45); border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); }
+    .pitch-box-top,.pitch-box-bottom { position:absolute; left:31%; width:38%; height:17%; border:1px solid rgba(255,255,255,.3); pointer-events:none; }
+    .pitch-box-top { top:16px; border-top:0; }
+    .pitch-box-bottom { bottom:16px; border-bottom:0; }
+    .pitch-lineup { position:absolute; z-index:2; inset:18px 27px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); align-items:center; justify-items:center; gap:3px; }
+    .squad-player-card { width:clamp(62px,7vw,82px); height:112px; position:relative; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; border:1.5px solid rgba(121,255,147,.88); border-radius:8px; background:linear-gradient(155deg,#e8f0e9 0%,#a8c6ae 48%,#13291b 49%,#07100a 100%); color:#f9fff9; box-shadow:0 0 13px rgba(43,255,83,.24),0 4px 11px rgba(0,0,0,.45); text-align:center; }
+    .squad-player-card { cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none; }
+    .squad-player-card:active { cursor:grabbing; }
+    .squad-player-card.is-selected { outline:2px solid #a5ffad; outline-offset:2px; box-shadow:0 0 19px rgba(111,255,130,.72),0 4px 11px rgba(0,0,0,.45); }
+    .squad-player-card.is-dragging { opacity:.48; transform:scale(.96); }
+    .squad-player-card.drop-target { outline:2px dashed #c3ffca; outline-offset:3px; filter:brightness(1.22); }
+    .pitch-lineup .defender-slot { transform:translateX(50%); }
+    .squad-player-card::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(0,0,0,.02) 0 47%,rgba(0,0,0,.08) 48%,rgba(0,0,0,.88) 100%); }
+    .squad-card-photo { position:absolute; inset:0 0 25px; overflow:hidden; display:grid; place-items:center; background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.5),transparent 58%),linear-gradient(145deg,#345942,#0b1c12); }
+    .squad-card-photo img { width:100%; height:100%; object-fit:cover; object-position:50% 22%; display:block; }
+    .squad-card-photo .portrait-initials { color:rgba(255,255,255,.82); font:900 31px 'Barlow Condensed',Impact,sans-serif; text-shadow:0 2px 7px #000; }
+    .squad-card-rating { position:absolute; z-index:3; top:4px; left:5px; color:#fff; font:900 18px/.9 'Barlow Condensed',Impact,sans-serif; text-shadow:0 2px 4px #000; }
+    .squad-card-position { position:absolute; z-index:3; top:24px; left:5px; color:#fff; font:800 9px/1 'Inter',sans-serif; text-shadow:0 2px 4px #000; }
+    .squad-card-name { position:relative; z-index:3; min-height:26px; padding:3px 2px 4px; color:#fff; font:900 9px/1.05 'Inter',Arial,sans-serif; text-shadow:0 1px 3px #000; overflow-wrap:anywhere; }
+    .squad-card-club { position:absolute; z-index:3; right:4px; top:4px; color:#fff; font-size:7px; font-weight:900; text-shadow:0 2px 4px #000; }
+    .pitch-slot-label { position:absolute; z-index:0; color:rgba(255,255,255,.2); font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:1px; }
+    .myteam-bench { margin-top:11px; padding:11px 12px 12px; border:1px solid rgba(255,255,255,.18); border-radius:13px; background:linear-gradient(145deg,rgba(22,28,24,.96),rgba(4,7,5,.97)); }
+    .myteam-bench-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .myteam-bench-head strong { font:900 20px 'Barlow Condensed',Impact,sans-serif; }
+    .myteam-bench-head span { color:#9eaba2; font-size:9px; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
+    .bench-cards { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:thin; }
+    .bench-player-card { flex:0 0 78px; width:78px; height:104px; }
+    .bench-player-card .squad-card-name { font-size:8px; }
+    .myteam-footnote { margin:9px 2px 0; color:#84958a; font-size:10px; line-height:1.4; }
+    .team-edit-form { display:grid; grid-template-columns:1fr 1fr; gap:5px 14px; }
+    .team-edit-form .wide { grid-column:1/-1; }
+    .team-edit-form .field-label { margin-top:8px; }
+    .team-edit-actions { display:flex; justify-content:flex-end; gap:9px; flex-wrap:wrap; margin-top:15px; }
+    .pack-tier-reveal { min-height:270px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:13px; text-align:center; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:radial-gradient(ellipse at center,rgba(183,42,255,.18),transparent 65%),rgba(0,0,0,.22); }
+    .pack-tier-reveal .tier-kicker { color:#aeb8b0; font-size:10px; font-weight:900; letter-spacing:2.5px; text-transform:uppercase; }
+    .pack-tier-reveal .tier-name { font:900 48px/.9 'Barlow Condensed',Impact,sans-serif; text-transform:uppercase; text-shadow:0 0 22px currentColor; }
+    .pack-tier-reveal.normal .tier-name { color:#55f274; }
+    .pack-tier-reveal.rare .tier-name { color:#59aaff; }
+    .pack-tier-reveal.epic .tier-name { color:#d35bff; }
+    .pack-tier-reveal .tier-range { color:#d6ded8; font-size:12px; }
+    .pack-tier-reveal .tier-orb { width:54px; height:54px; border-radius:50%; border:2px solid currentColor; box-shadow:0 0 28px currentColor,inset 0 0 18px currentColor; animation:tierPulse .75s ease-in-out infinite alternate; }
+    @keyframes tierPulse { to { transform:scale(1.16); opacity:.72; } }
+    .pack-player-stage { animation:playerCardIn .45s ease both; }
+    @keyframes playerCardIn { from { opacity:0; transform:translateY(15px) scale(.93); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @media (max-width: 900px) {
+      .myteam-layout { grid-template-columns:175px minmax(0,1fr); }
+      .myteam-sidebar { padding:10px; }
+      .myteam-pitch { min-height:470px; }
+      .pitch-lineup { inset:15px 18px; }
+      .squad-player-card { width:64px; height:96px; }
+      .squad-card-name { font-size:8px; }
+    }
+    @media (max-width: 680px) {
+      #myTeamView { padding:0; }
+      .myteam-screen { padding:12px; }
+      .myteam-topbar { align-items:flex-start; flex-wrap:wrap; }
+      .myteam-top-title h1 { font-size:25px; }
+      .myteam-top-actions { width:100%; }
+      .myteam-top-actions button { flex:1; padding:8px 5px; font-size:9px; }
+      .myteam-layout { grid-template-columns:1fr; }
+      .myteam-sidebar { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; }
+      .myteam-club-heading { grid-column:1/-1; }
+      .myteam-overall-row { padding:4px 0; }
+      .myteam-meta { align-self:center; }
+      .myteam-menu { grid-column:1/-1; grid-template-columns:repeat(3,1fr); margin-top:5px; }
+      .myteam-menu button { justify-content:center; text-align:center; padding:9px 4px; font-size:8px; }
+      .myteam-pitch { min-height:435px; }
+      .pitch-lineup { inset:13px 9px; }
+      .squad-player-card { width:clamp(48px,12vw,65px); height:91px; border-radius:6px; }
+      .squad-card-photo { inset:0 0 22px; }
+      .squad-card-rating { font-size:15px; top:3px; left:4px; }
+      .squad-card-position { top:19px; left:4px; font-size:7px; }
+      .squad-card-name { min-height:22px; font-size:7px; }
+      .myteam-pitch::before { inset:12px 9px; }
+      .pitch-box-top { top:12px; }
+      .pitch-box-bottom { bottom:12px; }
+      .myteam-bench { padding:9px; }
+      .bench-player-card { flex-basis:66px; width:66px; height:91px; }
+      .team-edit-form { grid-template-columns:1fr; }
+      .team-edit-form .wide { grid-column:auto; }
+    }
+
+  
+    .settings-block{margin:16px 0;padding:15px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.035)}
+    .settings-block h3{margin:0 0 8px;color:var(--green);font:900 18px 'Barlow Condensed',Impact,sans-serif;letter-spacing:1px}
+    .redeem-row{display:flex;gap:9px;flex-wrap:wrap}.redeem-row input{flex:1;min-width:180px;padding:12px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:#050906;color:white;outline:none}.redeem-row input:focus{border-color:var(--green)}
+  </style>
+</head>
+<body>
+  <div class="ambient-lines" aria-hidden="true"></div>
+
+  <section id="loadingScreen" aria-label="Loading Pro Online Football">
+    <div class="loader-content">
+      <div class="loader-ball">⚽</div>
+      <div class="brand-title">PRO ONLINE<br><span>SOCCER</span></div>
+      <div class="loader-sub">Build your football legacy</div>
+      <div class="loader-track"><div class="loader-progress"></div></div>
+      <div class="loader-status"><span id="loadingStatus">Loading game assets</span><span id="loadingPercent">0%</span></div>
+    </div>
+  </section>
+
+  <main class="app">
+    <!-- Team selection appears after the loading screen on a new save. -->
+    <section id="teamSelectView" class="hidden">
+      <div class="select-hero panel">
+        <div class="eyebrow">Your dynasty starts here</div>
+        <h1>Choose your club</h1>
+        <p>Pick one of the 40 clubs from the Premier League or La Liga. This will be your club in Pro Online Football.</p>
+      </div>
+      <div class="league-toolbar">
+        <button class="league-tab active" data-league="Premier League" onclick="setLeague('Premier League')">Premier League <span>20</span></button>
+        <button class="league-tab" data-league="La Liga" onclick="setLeague('La Liga')">La Liga <span>20</span></button>
+        <input id="teamSearch" class="team-search" type="search" placeholder="Search clubs..." oninput="renderTeams()" />
+      </div>
+      <div id="teamGrid" class="team-grid"></div>
+      <div class="select-footer">
+        <div>Selected club: <span id="selectedTeamLabel" class="selected-team-label">None selected</span></div>
+        <button id="confirmTeamBtn" class="primary-btn" disabled onclick="confirmTeam()">Confirm club <span>›</span></button>
+      </div>
+    </section>
+
+    <section id="gameShell" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-ball" aria-label="Pro Online Football football logo" role="img">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <circle cx="24" cy="24" r="21" fill="#a5ffad" stroke="#06140a" stroke-width="3" />
+              <path d="M24 14.5 32.5 20.7 29.3 30.6H18.7L15.5 20.7Z" fill="#06140a" />
+              <path d="M24 14.5 24 3.2M32.5 20.7 44 16.1M29.3 30.6 36.1 42M18.7 30.6 11.9 42M15.5 20.7 4 16.1" fill="none" stroke="#06140a" stroke-width="3" stroke-linecap="round" />
+              <path d="M11.9 42Q4.8 35.9 3 27M36.1 42Q43.2 35.9 45 27M4 16.1Q9 5.1 20 3.5M44 16.1Q39 5.1 28 3.5" fill="none" stroke="#06140a" stroke-width="2.1" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="brand-wordmark"><span>PRO</span><span>ONLINE</span><span>FOOTBALL</span></div>
+          <div class="brand-slashes" aria-hidden="true"></div>
+        </div>
+        <div class="resources">
+          <button class="resource-pill" onclick="showView('shop')" title="Open shop">
+            <span class="resource-left"><span class="resource-icon">🪙</span><span id="coinCount">0</span></span><span class="resource-plus">+</span>
+          </button>
+          <button class="resource-pill" onclick="showToast('XP rewards will be added in a future update.')" title="Experience points">
+            <span class="resource-left"><span class="xp-icon">XP</span><span id="xpCount">0</span></span><span class="resource-plus">+</span>
+          </button>
+        </div>
+        <div class="header-actions">
+          <button class="circle-action" onclick="openProfile()" aria-label="Profile">♟</button>
+          <button class="circle-action" onclick="openInbox()" aria-label="Inbox">✉</button>
+          <button class="circle-action" onclick="openSettings()" aria-label="Settings">⚙</button>
+        </div>
+      </header>
+
+      <section id="homeView" class="view">
+        <div class="hero-event">
+          <button class="hero-arrow left" aria-label="Previous event" onclick="showToast('National Guardians is the first event in this prototype.')">‹</button>
+          <div class="hero-copy">
+            <div class="eyebrow">Epic</div>
+            <h1>National<br>Guardians</h1>
+            <div class="event-timer">Limited event • First edition</div>
+            <p>The leaders who shaped their nations. Epic performance, unmatched legacy.</p>
+            <button class="primary-btn" onclick="openEventDetails()">View Details</button>
+          </div>
+          <div class="featured-cards" id="heroCards">
+            <!-- Cards are drawn by JavaScript so their portraits can fall back cleanly. -->
+          </div>
+          <div class="pack-stand" aria-hidden="true">
+            <div class="pack-art"><div class="pack-label">EPIC</div><div class="pack-name">NATIONAL<br>GUARDIANS</div></div>
+          </div>
+          <div class="carousel-dots"><button class="carousel-dot active" aria-label="Slide 1"></button><button class="carousel-dot" onclick="showToast('More events are coming soon.')" aria-label="Slide 2"></button><button class="carousel-dot" onclick="showToast('More events are coming soon.')" aria-label="Slide 3"></button><button class="carousel-dot" onclick="showToast('More events are coming soon.')" aria-label="Slide 4"></button><button class="carousel-dot" onclick="showToast('More events are coming soon.')" aria-label="Slide 5"></button></div>
+          <button class="hero-arrow right" aria-label="Next event" onclick="showToast('More events are coming soon.')">›</button>
+        </div>
+
+        <div class="home-tiles">
+          <article class="feature-tile" onclick="showView('work')">
+            <div><h3>MATCH</h3><p>Play against AI or other players online.</p></div>
+            <div class="tile-art ball">⚽</div><div class="tile-streak"></div><div class="tile-arrow">›</div>
+          </article>
+          <article class="feature-tile" onclick="showView('myTeam')">
+            <div><h3>MY TEAM</h3><p>Build your dream team and manage your squad.</p></div>
+            <div class="tile-art pitch"></div><div class="tile-arrow">›</div>
+          </article>
+          <article class="feature-tile" onclick="showView('shop')">
+            <div><h3>SHOP</h3><p>Sign players and get items to strengthen your team.</p></div>
+            <div class="tile-art shop">🃏</div><div class="tile-arrow">›</div>
+          </article>
+          <article class="feature-tile" onclick="showView('missions')">
+            <div><h3>MISSIONS</h3><p>Complete missions and earn rewards.</p></div>
+            <div class="tile-art missions">📋</div><div class="tile-arrow">›</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="myTeamView" class="view inner-page panel hidden">
+        <div class="myteam-screen">
+          <div class="myteam-topbar">
+            <div class="myteam-top-title">
+              <button class="myteam-back" onclick="showView('home')" aria-label="Back home">‹</button>
+              <div><h1>MY TEAM</h1><small>Club squad • 2026/27 season</small></div>
+            </div>
+            <div class="myteam-top-actions">
+              <button onclick="autoBuildSquad()">⚡ AUTO BUILD</button>
+              <button onclick="scrollToBench()">☷ RESERVES</button>
+              <button onclick="openTeamEditor()">⚙ TEAM EDITING</button>
+            </div>
+          </div>
+          <div class="myteam-layout">
+            <aside class="myteam-sidebar">
+              <div class="myteam-club-heading">
+                <div id="myTeamCrest" class="myteam-club-crest">PDS</div>
+                <div><strong id="myTeamClubName">Choose a club</strong><span id="myTeamLeague">LEAGUE</span></div>
+              </div>
+              <div class="myteam-overall-row">
+                <div><small>TEAM OVERALL</small><div style="font-size:10px;color:#eef5ef;margin-top:5px">Squad rating</div></div>
+                <div id="teamOverall" class="myteam-overall">--</div>
+              </div>
+              <div class="myteam-meta"><span>Formation</span><b id="formationLabel">4-3-3 Attack</b></div>
+              <div class="myteam-meta"><span>Manager</span><b id="sidebarManager">Not set</b></div>
+              <div class="myteam-meta"><span>Players</span><b id="squadCount">18</b></div>
+              <div class="myteam-menu">
+                <button onclick="autoBuildSquad()">⚡ AUTO BUILD</button>
+                <button onclick="scrollToBench()">♟ RESERVES</button>
+                <button onclick="openTeamEditor()">⚙ TEAM EDITING</button>
+              </div>
+            </aside>
+            <div class="myteam-main">
+              <div class="myteam-pitch" aria-label="Starting eleven on the football pitch">
+                <div class="myteam-pitch-markings"></div>
+                <div class="pitch-box-top"></div><div class="pitch-box-bottom"></div>
+                <div id="pitchLineup" class="pitch-lineup"></div>
+              </div>
+              <div id="benchPanel" class="myteam-bench">
+                <div class="myteam-bench-head"><strong>SUBSTITUTES / RESERVES</strong><span id="benchCount">7 PLAYERS</span></div>
+                <div id="benchCards" class="bench-cards"></div>
+              </div>
+              <p class="myteam-footnote">Your starting XI and bench are built from the selected club’s 2026/27 registered squad. Real match selections can change from game to game.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="shopView" class="view inner-page panel hidden">
+        <div class="page-head">
+          <div><div class="eyebrow">Player packs</div><h1>Shop</h1><p>Open the first special pack in Pro Online Football.</p></div>
+          <button class="secondary-btn" onclick="showView('home')">← Back Home</button>
+        </div>
+        <div class="shop-layout">
+          <div class="shop-pack-panel"><div class="shop-pack-art"><strong>EPIC • LIMITED</strong><span>NATIONAL<br>GUARDIANS</span></div><div class="legend-preview-title">3 legendary headliners</div><div class="legend-preview-cards" id="legendPreviewCards"></div></div>
+          <div class="subpanel">
+            <div class="purple-tag">Special player pack</div>
+            <h2 class="section-title" style="font-size:38px;margin:12px 0 5px">National Guardians</h2>
+            <p class="muted" style="font-size:13px;line-height:1.55">A pack celebrating legendary players and national-team icons. This pack has a maximum rating of <strong class="green-glow">98 OVR</strong>. The game's overall player-rating ceiling is 100.</p>
+            <div class="odds-list">
+              <div class="odds-row"><div class="odds-left"><span class="tier-dot"></span><div>Normal Tier<small>50–85 OVR</small></div></div><strong>80%</strong></div>
+              <div class="odds-row"><div class="odds-left"><span class="tier-dot rare"></span><div>Rare Tier<small>85–95 OVR</small></div></div><strong>15%</strong></div>
+              <div class="odds-row"><div class="odds-left"><span class="tier-dot epic"></span><div>Epic Tier<small>95–98 OVR • Purple</small></div></div><strong>5%</strong></div>
+            </div>
+            <p class="small-note">These are the pack chances for this prototype. A 99-rated player is not included in National Guardians.</p>
+            <button class="primary-btn" style="width:100%;margin-top:15px" onclick="openPack()">Open National Guardians Pack</button>
+            <p class="small-note" style="margin-bottom:0">Prototype note: opening is currently free and does not use coins.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="missionsView" class="view inner-page panel hidden">
+        <div class="page-head">
+          <div><div class="eyebrow">Earn rewards</div><h1>Missions</h1><p>Complete missions to collect rewards for your club.</p></div>
+          <button class="secondary-btn" onclick="showView('home')">← Back Home</button>
+        </div>
+        <div class="mission-card">
+          <div class="mission-icon">🎁</div>
+          <div class="mission-content"><h3>Welcome Gift</h3><p>Claim your starter reward and begin your dynasty.</p><div class="reward-pill">🪙 100 COINS</div></div>
+          <button id="welcomeGiftBtn" class="green-btn" onclick="claimWelcomeGift()">Claim</button>
+        </div>
+        <p id="missionFooter" class="small-note" style="margin-top:16px">You have 1 mission available.</p>
+      </section>
+
+      <section id="comingView" class="view inner-page panel hidden">
+        <div class="page-head"><div><div class="eyebrow">Pro Online Football</div><h1 id="comingTitle">Coming Soon</h1></div><button class="secondary-btn" onclick="showView('home')">← Back Home</button></div>
+        <div class="coming-soon"><div><div class="big-icon" id="comingIcon">🏆</div><h1>Coming Soon</h1><p id="comingDescription">This section is still in development. More features will arrive in a future update.</p><button class="primary-btn" onclick="showView('home')">Return Home</button></div></div>
+      </section>
+
+      <section id="workView" class="view inner-page panel hidden">
+        <div class="page-head"><div><div class="eyebrow">Match centre</div><h1>Match</h1></div><button class="secondary-btn" onclick="showView('home')">← Back Home</button></div>
+        <div class="work-card"><div class="construction">🚧</div><h1>Works in the Making</h1><p>The match mode is still being built. For now, you can choose your club, customise your team and open the National Guardians pack.</p><button class="primary-btn" onclick="showView('home')">Back to Home</button></div>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-nav="home" onclick="showView('home')"><span class="nav-icon">◆</span><span>Home</span></button>
+        <button class="nav-btn" data-nav="events" onclick="showComing('Events','🎟️','More events and special campaigns are coming soon.')"><span class="nav-icon">🏆</span><span>Events</span></button>
+        <button class="nav-btn" data-nav="ranking" onclick="showComing('Ranking','▥','The global and friends leaderboards are coming soon.')"><span class="nav-icon">▥</span><span>Ranking</span></button>
+        <button class="nav-btn" data-nav="friends" onclick="showComing('Friends','♟','Friend lists and online features are coming soon.')"><span class="nav-icon">♟</span><span>Friends</span></button>
+      </nav>
+    </section>
+  </main>
+
+  <div id="modalRoot" class="hidden"></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    'use strict';
+
+    // 2026/27 clubs: 20 Premier League + 20 La Liga.
+    const clubs = [
+      { name:'Arsenal', league:'Premier League', short:'ARS' },
+      { name:'Aston Villa', league:'Premier League', short:'AVL' },
+      { name:'AFC Bournemouth', league:'Premier League', short:'BOU' },
+      { name:'Brentford', league:'Premier League', short:'BRE' },
+      { name:'Brighton & Hove Albion', league:'Premier League', short:'BHA' },
+      { name:'Chelsea', league:'Premier League', short:'CHE' },
+      { name:'Coventry City', league:'Premier League', short:'COV' },
+      { name:'Crystal Palace', league:'Premier League', short:'CRY' },
+      { name:'Everton', league:'Premier League', short:'EVE' },
+      { name:'Fulham', league:'Premier League', short:'FUL' },
+      { name:'Hull City', league:'Premier League', short:'HUL' },
+      { name:'Ipswich Town', league:'Premier League', short:'IPS' },
+      { name:'Leeds United', league:'Premier League', short:'LEE' },
+      { name:'Liverpool', league:'Premier League', short:'LIV' },
+      { name:'Manchester City', league:'Premier League', short:'MCI' },
+      { name:'Manchester United', league:'Premier League', short:'MUN' },
+      { name:'Newcastle United', league:'Premier League', short:'NEW' },
+      { name:'Nottingham Forest', league:'Premier League', short:'NFO' },
+      { name:'Sunderland', league:'Premier League', short:'SUN' },
+      { name:'Tottenham Hotspur', league:'Premier League', short:'TOT' },
+      { name:'Athletic Club', league:'La Liga', short:'ATH' },
+      { name:'Atlético de Madrid', league:'La Liga', short:'ATM' },
+      { name:'CA Osasuna', league:'La Liga', short:'OSA' },
+      { name:'Celta de Vigo', league:'La Liga', short:'CEL' },
+      { name:'Deportivo Alavés', league:'La Liga', short:'ALA' },
+      { name:'Elche CF', league:'La Liga', short:'ELC' },
+      { name:'FC Barcelona', league:'La Liga', short:'BAR' },
+      { name:'Getafe CF', league:'La Liga', short:'GET' },
+      { name:'Levante UD', league:'La Liga', short:'LEV' },
+      { name:'Málaga CF', league:'La Liga', short:'MAL' },
+      { name:'Racing Santander', league:'La Liga', short:'RAC' },
+      { name:'Rayo Vallecano', league:'La Liga', short:'RAY' },
+      { name:'RC Deportivo', league:'La Liga', short:'DEP' },
+      { name:'RCD Espanyol', league:'La Liga', short:'ESP' },
+      { name:'Real Betis', league:'La Liga', short:'BET' },
+      { name:'Real Madrid', league:'La Liga', short:'RMA' },
+      { name:'Real Sociedad', league:'La Liga', short:'RSO' },
+      { name:'Sevilla FC', league:'La Liga', short:'SEV' },
+      { name:'Valencia CF', league:'La Liga', short:'VAL' },
+      { name:'Villarreal CF', league:'La Liga', short:'VIL' }
+    ];
+
+    // 2026/27 first-team squad snapshots gathered from official Premier League squad-number lists
+    // and a current LaLiga registered-player index. These are game defaults, not permanent match lineups.
+    const squadData = {
+      'Arsenal': {
+        gk:['David Raya|GK','Kepa Arrizabalaga|GK'],
+        def:['Riccardo Calafiori|LB','Gabriel Magalhaes|CB','William Saliba|CB','Jurrien Timber|RB','Ben White|CB','Piero Hincapie|LB'],
+        mid:['Martin Zubimendi|DM','Declan Rice|CM','Martin Odegaard|AM','Mikel Merino|CM','Eberechi Eze|AM'],
+        fwd:['Bukayo Saka|RW','Viktor Gyokeres|ST','Noni Madueke|LW','Kai Havertz|ST','Christos Tzolis|LW']
+      },
+      'Aston Villa': {
+        gk:['Zion Suzuki|GK','Marco Bizot|GK'],
+        def:['Matteo Ruggeri|LB','Pau Torres|CB','Victor Lindelof|CB','Matty Cash|RB','Tyrone Mings|CB','Taylor Harwood-Bellis|CB'],
+        mid:['Boubacar Kamara|DM','Amadou Onana|CM','Leon Goretzka|CM','John McGinn|CM','Emiliano Buendia|AM'],
+        fwd:['Alejandro Garnacho|LW','Nicolas Jackson|ST','Alysson|RW','Tammy Abraham|ST','Ibrahim Mbaye|LW']
+      },
+      'AFC Bournemouth': {
+        gk:['Djordje Petrovic|GK','Michele Di Gregorio|GK'],
+        def:['Adrien Truffert|LB','Bafode Diakite|CB','Antonio Silva|CB','Julian Araujo|RB','James Hill|CB','Max Aarons|RB'],
+        mid:['Tyler Adams|DM','Alex Scott|CM','Ryan Christie|AM','Marcus Tavernier|CM','Lewis Cook|DM'],
+        fwd:['Amine Adli|LW','Evanilson|ST','Rayan|RW','Junior Kroupi|ST','David Brooks|LW']
+      },
+      'Brentford': {
+        gk:['Caoimhin Kelleher|GK','Hakon Valdimarsson|GK'],
+        def:['Rico Henry|LB','Sepp van den Berg|CB','Nathan Collins|CB','Michael Kayode|RB','Kristoffer Ajer|CB','El Hadji Malick Diouf|LB'],
+        mid:['Yehor Yarmoliuk|DM','Mathias Jensen|CM','Mikkel Damsgaard|AM','Josh Dasilva|CM','Mamadou Sangare|DM'],
+        fwd:['Kevin Schade|LW','Igor Thiago|ST','Dango Ouattara|RW','Callum Wilson|ST','Jaidon Anthony|LW']
+      },
+      'Brighton & Hove Albion': {
+        gk:['Bart Verbruggen|GK','Jason Steele|GK'],
+        def:['Maxim De Cuyper|LB','Lewis Dunk|CB','Olivier Boscagli|CB','Ferdi Kadioglu|RB','Jaouen Hadjam|LB','Luka Vuskovic|CB'],
+        mid:['Mats Wieffer|DM','Jack Hinshelwood|CM','Pascal Gross|CM','Matt O\'Riley|AM','Yasin Ayari|CM'],
+        fwd:['Kaoru Mitoma|LW','Stefanos Tzimas|ST','Yankuba Minteh|RW','Georginio Rutter|CF','Evan Ferguson|ST']
+      },
+      'Chelsea': {
+        gk:['Emiliano Martinez|GK','Mike Penders|GK'],
+        def:['Valentin Barco|LB','Levi Colwill|CB','Wesley Fofana|CB','Reece James|RB','Maxence Lacroix|CB','Jorrel Hato|LB'],
+        mid:['Moises Caicedo|DM','Romeo Lavia|CM','Jordan Henderson|CM','Cole Palmer|AM','Morgan Rogers|AM'],
+        fwd:['Pedro Neto|LW','Emmanuel Emegha|ST','Estevao|RW','Jamie Gittens|LW','Joao Pedro|ST']
+      },
+      'Coventry City': {
+        gk:['Carl Rushworth|GK','Ben Wilson|GK'],
+        def:['Jay Dasilva|LB','Ethan Pinnock|CB','Bobby Thomas|CB','Milan van Ewijk|RB','Aurele Amenda|CB','Luke Woolfenden|CB'],
+        mid:['Matt Grimes|DM','Gustavo Hamer|CM','Victor Torp|AM','Jack Rudoni|CM','Josh Eccles|DM'],
+        fwd:['Ephron Mason-Clark|LW','Ellis Simms|ST','Tatsuhiro Sakamoto|RW','Haji Wright|ST','Taiwo Awoniyi|CF']
+      },
+      'Crystal Palace': {
+        gk:['Dean Henderson|GK','Walter Benitez|GK'],
+        def:['Tyrick Mitchell|LB','Chadi Riad|CB','Chris Richards|CB','Takehiro Tomiyasu|RB','Axel Disasi|CB','Ben Chilwell|LB'],
+        mid:['Jefferson Lerma|DM','Adam Wharton|CM','Daichi Kamada|AM','Quinten Timber|CM','Cheick Doucoure|DM'],
+        fwd:['Ismaila Sarr|LW','Jean-Philippe Mateta|ST','Yeremy Pino|RW','Eddie Nketiah|ST','Evann Guessand|CF']
+      },
+      'Everton': {
+        gk:['Jordan Pickford|GK','Mark Travers|GK'],
+        def:['Vitalii Mykolenko|LB','Jarrad Branthwaite|CB','James Tarkowski|CB','Ainsley Maitland-Niles|RB','Jake O\'Brien|CB','Michael Keane|CB'],
+        mid:['Christian Norgaard|DM','James Garner|CM','Kiernan Dewsbury-Hall|CM','Charly Alcaraz|AM','Hayden Hackney|CM'],
+        fwd:['Jack Grealish|LW','Thierno Barry|ST','Brennan Johnson|RW','Tyler Dibling|RW','Tyrique George|LW']
+      },
+      'Fulham': {
+        gk:['Bernd Leno|GK','Benjamin Lecomte|GK'],
+        def:['Antonee Robinson|LB','Calvin Bassey|CB','Joachim Andersen|CB','Kenny Tete|RB','Jorge Cuenca|CB','Timothy Castagne|RB'],
+        mid:['Sander Berge|DM','Harrison Reed|CM','Alex Iwobi|AM','Tom Cairney|CM','Hugo Larsson|CM'],
+        fwd:['Kevin|LW','Rodrigo Muniz|ST','Oscar Bobb|RW','Emile Smith Rowe|AM','Gonzalo Garcia|ST']
+      },
+      'Hull City': {
+        gk:['Konstantinos Tzolakis|GK','Dillon Phillips|GK'],
+        def:['Ryan Giles|LB','Semi Ajayi|CB','John Egan|CB','Lewie Coyle|RB','Charlie Hughes|CB','Matt Targett|LB'],
+        mid:['Hidemasa Morita|DM','Eliot Matazo|CM','Matt Crooks|CM','Regan Slater|AM','Lucas Gourna-Douath|DM'],
+        fwd:['Sorba Thomas|LW','Oliver McBurnie|ST','Mohamed Belloumi|RW','Joe Gelhardt|ST','Mohamed-Ali Cho|LW']
+      },
+      'Ipswich Town': {
+        gk:['Alex Palmer|GK','Kjell Scherpen|GK'],
+        def:['Leif Davis|LB','Cedric Kipre|CB','Issa Diop|CB','Darnell Furlong|RB','Jacob Greaves|CB','Dara O\'Shea|CB'],
+        mid:['Azor Matusiwa|DM','Exequiel Palacios|CM','Julio Enciso|AM','Marcelino Nunez|CM','Sasa Lukic|DM'],
+        fwd:['Abdul Fatawu|RW','Zian Flemming|ST','Jaden Philogene|LW','Daizen Maeda|LW','Kasey McAteer|RW']
+      },
+      'Leeds United': {
+        gk:['James Trafford|GK','Michael Zetterer|GK'],
+        def:['Gabriel Gudmundsson|LB','Jaka Bijol|CB','Joe Rodon|CB','Jayden Bogle|RB','Nico Elvedi|CB','James Justin|RB'],
+        mid:['Ethan Ampadu|DM','Sean Longstaff|CM','Anton Stach|CM','Ilia Gruev|DM','Ao Tanaka|CM'],
+        fwd:['Daniel James|RW','Dominic Calvert-Lewin|ST','Noah Okafor|LW','Brenden Aaronson|AM','Lukas Nmecha|ST']
+      },
+      'Liverpool': {
+        gk:['Alisson Becker|GK','Giorgi Mamardashvili|GK'],
+        def:['Milos Kerkez|LB','Virgil van Dijk|CB','Jeremy Jacquet|CB','Jeremie Frimpong|RB','Giovanni Leoni|CB','Ronald Araujo|CB'],
+        mid:['Ryan Gravenberch|DM','Alexis Mac Allister|CM','Dominik Szoboszlai|AM','Florian Wirtz|AM','Wataru Endo|DM'],
+        fwd:['Cody Gakpo|LW','Alexander Isak|ST','Bradley Barcola|RW','Hugo Ekitike|ST','Federico Chiesa|RW']
+      },
+      'Manchester City': {
+        gk:['Gianluigi Donnarumma|GK','Geronimo Rulli|GK'],
+        def:['Rayan Ait-Nouri|LB','Josko Gvardiol|CB','Ruben Dias|CB','Matheus Nunes|RB','Marc Guehi|CB','Abdukodir Khusanov|CB'],
+        mid:['Mateo Kovacic|DM','Elliot Anderson|CM','Phil Foden|AM','Rayan Cherki|AM','Enzo Fernandez|CM'],
+        fwd:['Jeremy Doku|LW','Erling Haaland|ST','Antoine Semenyo|RW','Iliman Ndiaye|LW','Claudio Echeverri|RW']
+      },
+      'Manchester United': {
+        gk:['Senne Lammens|GK','Karl Darlow|GK'],
+        def:['Luke Shaw|LB','Lisandro Martinez|CB','Matthijs de Ligt|CB','Diogo Dalot|RB','Leny Yoro|CB','Noussair Mazraoui|RB'],
+        mid:['Manuel Ugarte|DM','Kobbie Mainoo|CM','Bruno Fernandes|AM','Mason Mount|CM','Andrey Santos|CM'],
+        fwd:['Marcus Rashford|LW','Benjamin Sesko|ST','Bryan Mbeumo|RW','Matheus Cunha|CF','Amad Diallo|RW']
+      },
+      'Newcastle United': {
+        gk:['Nick Pope|GK','Lukas Hornicek|GK'],
+        def:['Lewis Hall|LB','Sven Botman|CB','Fabian Schar|CB','Tino Livramento|RB','Malick Thiaw|CB','Dan Burn|CB'],
+        mid:['Nico Gonzalez|DM','Jacob Ramsey|CM','Joelinton|CM','Joe Willock|AM','Lewis Miley|CM'],
+        fwd:['Harvey Barnes|LW','Yoane Wissa|ST','Anthony Elanga|RW','William Osula|ST','Jacob Murphy|RW']
+      },
+      'Nottingham Forest': {
+        gk:['Matz Sels|GK','John Victor|GK'],
+        def:['Luca Netz|LB','Murillo|CB','Nikola Milenkovic|CB','Ola Aina|RB','Ousmane Diomande|CB','Neco Williams|LB'],
+        mid:['Ibrahim Sangare|DM','Morgan Gibbs-White|AM','Nicolas Dominguez|CM','Xaver Schlager|CM','James McAtee|AM'],
+        fwd:['Callum Hudson-Odoi|LW','Chris Wood|ST','Dan Ndoye|RW','Igor Jesus|ST','Arnaud Kalimuendo|CF']
+      },
+      'Sunderland': {
+        gk:['Robin Roefs|GK','Simon Moore|GK'],
+        def:['Reinildo Mandava|LB','Omar Alderete|CB','Dan Ballard|CB','Nordi Mukiele|RB','Kevin Danso|CB','Trai Hume|RB'],
+        mid:['Granit Xhaka|DM','Habib Diarra|CM','Enzo Le Fee|AM','Noah Sadiki|CM','Chris Rigg|CM'],
+        fwd:['Malick Fofana|LW','Brian Brobbey|ST','Chemsdine Talbi|RW','Wilson Isidor|ST','Nilson Angulo|LW']
+      },
+      'Tottenham Hotspur': {
+        gk:['Antonin Kinsky|GK','Martin Dubravka|GK'],
+        def:['Destiny Udogie|LB','Micky van de Ven|CB','Marcos Senesi|CB','Pedro Porro|RB','Jan Paul van Hecke|CB','Andy Robertson|LB'],
+        mid:['Sandro Tonali|DM','Lucas Bergvall|CM','Xavi Simons|AM','Conor Gallagher|CM','Archie Gray|CM'],
+        fwd:['Mohammed Kudus|LW','Dominic Solanke|ST','Savio|RW','Mathys Tel|LW','Dejan Kulusevski|RW']
+      },
+      'Athletic Club': {
+        gk:['Unai Simón|GK','Álex Padilla|GK'],
+        def:['Yuri Berchiche|LB','Aymeric Laporte|CB','Dani Vivian|CB','Jesús Areso|RB','Aitor Paredes|CB','Yeray Álvarez|CB'],
+        mid:['Mikel Jauregizar|DM','Iñigo Ruiz de Galarreta|CM','Oihan Sancet|AM','Beñat Prados|CM','Álex Berenguer|AM'],
+        fwd:['Nico Williams|LW','Gorka Guruzeta|ST','Iñaki Williams|RW','Álvaro Djaló|LW','Maroan Sannadi|ST']
+      },
+      'Atlético de Madrid': {
+        gk:['Jan Oblak|GK','Juan Musso|GK'],
+        def:['Alejandro Grimaldo|LB','Dávid Hancko|CB','Cristian Romero|CB','Marcos Llorente|RB','Robin Le Normand|CB','Marc Pubill|RB'],
+        mid:['Johnny Cardoso|DM','Pablo Barrios|CM','Álex Baena|AM','Koke|CM','Lee Kang-In|AM'],
+        fwd:['Ademola Lookman|LW','Julián Álvarez|ST','Giuliano Simeone|RW','Alexander Sørloth|ST','Jonathan David|CF']
+      },
+      'CA Osasuna': {
+        gk:['Sergio Herrera|GK','Aitor Fernández|GK'],
+        def:['Abel Bretones|LB','Enzo Boyomo|CB','Alejandro Catena|CB','Valentin Rosier|RB','Jorge Herrando|CB','Diego Rico|LB'],
+        mid:['Lucas Torró|DM','Iker Muñoz|CM','Aimar Oroz|AM','Jon Moncayola|CM','Moi Gómez|AM'],
+        fwd:['Raúl Moro|LW','Ante Budimir|ST','Enrique Barja|RW','Jonathan Dubasin|LW','Raúl García|ST']
+      },
+      'Celta de Vigo': {
+        gk:['Andrei Radu|GK','Iván Villar|GK'],
+        def:['Javi Galán|LB','Carl Starfelt|CB','Javi Rodríguez|CB','Javi Rueda|RB','Sebastián Cáceres|CB','Marcos Alonso|LB'],
+        mid:['Ilaix Moriba|DM','Miguel Román|CM','Hugo Álvarez|AM','Aleix Febas|CM','Hugo Burcio|CM'],
+        fwd:['Williot Swedberg|LW','Borja Iglesias|ST','Iago Aspas|RW','Ferran Jutglà|ST','Pablo Durán|LW']
+      },
+      'Deportivo Alavés': {
+        gk:['Antonio Sivera|GK','Adrián Rodríguez|GK'],
+        def:['Jonny Otto|LB','Ville Koski|CB','Facundo Garcés|CB','Nahuel Tenaglia|RB','Nicolás Valentini|CB','Ángel Pérez|RB'],
+        mid:['Antonio Blanco|DM','Carles Aleñá|CM','Denis Suárez|AM','Ander Guevara|CM','Pablo Ibáñez|CM'],
+        fwd:['Abde Rebbach|LW','Toni Martínez|ST','Miguel Rodríguez|RW','Mariano Díaz|ST','Lucas Boyé|CF']
+      },
+      'Elche CF': {
+        gk:['Matías Dituro|GK','Alejandro Iturbe|GK'],
+        def:['Roy Revivo|LB','Pedro Bigas|CB','Kevin Lomónaco|CB','Buba Sangaré|RB','Matia Barzic|CB','Bambo Diaby|CB'],
+        mid:['Federico Redondo|DM','Facundo Buonanotte|AM','Thomas Lemar|CM','Marc Aguado|CM','Gonzalo Villar|CM'],
+        fwd:['Lucas Cepeda|LW','Ezequiel Ponce|ST','Germán Valera|RW','Fer Niño|ST','Grady Diangana|LW']
+      },
+      'FC Barcelona': {
+        gk:['Joan García|GK','Wojciech Szczesny|GK'],
+        def:['Alejandro Balde|LB','Pau Cubarsí|CB','Eric García|CB','Jules Koundé|RB','Andreas Christensen|CB','João Cancelo|RB'],
+        mid:['Rodri|DM','Pedri|CM','Dani Olmo|AM','Gavi|CM','Frenkie de Jong|CM'],
+        fwd:['Raphinha|LW','Gabriel Jesus|ST','Lamine Yamal|RW','Karim Adeyemi|LW','Anthony Gordon|RW']
+      },
+      'Getafe CF': {
+        gk:['David Soria|GK','Jirí Letácek|GK'],
+        def:['Johan Mojica|LB','Abdel Abqar|CB','Djené|CB','Kiko Femenía|RB','Saba Sazonov|CB','Davinchi|LB'],
+        mid:['Nemanja Gudelj|DM','Mario Martín|CM','Orel Mangala|CM','Ramón Terrats|AM','Francho Serrano|CM'],
+        fwd:['Juanmi|LW','Borja Mayoral|ST','Martín Satriano|RW','Christantus Uche|AM','Enes Ünal|ST']
+      },
+      'Levante UD': {
+        gk:['Mathew Ryan|GK','Pablo Cuñat|GK'],
+        def:['Manu Sánchez|LB','Aïssa Mandi|CB','Adrián de la Fuente|CB','Jeremy Toljan|RB','Ifeanyi Ndukwe|CB','Jorge Cabello|CB'],
+        mid:['Hugo Sotelo|DM','Jon Ander Olasagasti|CM','Dani Requena|CM','Enzo Bardeli|AM','Oriol Rey|CM'],
+        fwd:['Etta Eyong|LW','Iván Romero|ST','Thiago Fernández|RW','Roger Brugué|LW','Petar Ratkov|ST']
+      },
+      'Málaga CF': {
+        gk:['Alfonso Herrero|GK','Carlos López|GK'],
+        def:['Adam Aznou|LB','Moussa Diarra|CB','Einar Galilea|CB','Carlos Puga|RB','Fernando Calero|CB','José Salinas|LB'],
+        mid:['Jens Cajuste|DM','Izan Merino|CM','Carlos Dotor|CM','Pablo Martínez|AM','Ramón Enríquez|CM'],
+        fwd:['David Larrubia|LW','Chupete|ST','Haitam Abaida|RW','Adrián Niño|ST','Joaquín Muñoz|LW']
+      },
+      'Racing Santander': {
+        gk:['Simon Eriksson|GK','Julen Agirrezabala|GK'],
+        def:['Aarón Martín|LB','Facundo González|CB','Pablo Ramon|CB','Álvaro Mantilla|RB','Jeanuël Belocian|CB','Pedro Felipe|CB'],
+        mid:['Maguette Gueye|DM','Matteo Prati|CM','Sergio Canales|AM','André Almeida|CM','Iván Martín|CM'],
+        fwd:['Iñigo Vicente|LW','Juan Carlos Arana|ST','Andrés Martín|RW','Giorgi Guliashvili|LW','Asier Villalibre|ST']
+      },
+      'Rayo Vallecano': {
+        gk:['Augusto Batalla|GK','Daniel Cárdenas|GK'],
+        def:['Adrià Pedrosa|LB','Florian Lejeune|CB','Marash Kumbulla|CB','Andrei Ratiu|RB','Luiz Felipe|CB','Iván Balliu|RB'],
+        mid:['Pathé Ciss|DM','Óscar Valentín|CM','Isi Palazón|AM','Pedro Díaz|CM','Unai López|CM'],
+        fwd:['Álvaro García|LW','Alexandre Alemão|ST','Jorge de Frutos|RW','Giorgi Tsitaishvili|LW','Sergio Camello|ST']
+      },
+      'RC Deportivo': {
+        gk:['Álvaro Fernández|GK','Germán Parreño|GK'],
+        def:['Angeliño|LB','Lucas Noubi|CB','Arnau Comas|CB','Adrià Altimira|RB','Dani Barcia|CB','Miguel Loureiro|CB'],
+        mid:['Marc Casadó|DM','Diego Villares|CM','Mario Soriano|AM','Lorenzo Amatucci|CM','Riki Rodríguez|CM'],
+        fwd:['Yeremay Hernández|LW','Pierre-Emerick Aubameyang|ST','Adama Traoré|RW','David Mella|LW','Luismi Cruz|RW']
+      },
+      'RCD Espanyol': {
+        gk:['Marko Dmitrović|GK','Ángel Fortuño|GK'],
+        def:['Quilindschy Hartman|LB','Clemens Riedel|CB','Leandro Cabrera|CB','Omar El Hilali|RB','Unai Núñez|CB','Vanja Drkusic|CB'],
+        mid:['Gabriel Moscardo|DM','Pol Lozano|CM','Edu Expósito|AM','Urko Gonzalez|CM','Javi Hernandez|CM'],
+        fwd:['Bryan Zaragoza|LW','Roberto Fernández|ST','Tyrhys Dolan|RW','Jofre Carreras|LW','Javier Puado|ST']
+      },
+      'Real Betis': {
+        gk:['Álvaro Valles|GK','Diego Conde|GK'],
+        def:['Junior Firpo|LB','Natan|CB','Marc Bartra|CB','Héctor Bellerín|RB','Diego Llorente|CB','Valentín Gómez|LB'],
+        mid:['Facundo Bernal|DM','Marc Roca|CM','Isco|AM','Pablo Fornals|CM','Giovani Lo Celso|AM'],
+        fwd:['Abde Ezzalzouli|LW','Cucho Hernández|ST','Antony|RW','Aitor Ruibal|RW','Troy Parrott|ST']
+      },
+      'Real Madrid': {
+        gk:['Thibaut Courtois|GK','Andriy Lunin|GK'],
+        def:['Álvaro Carreras|LB','Dean Huijsen|CB','Antonio Rüdiger|CB','Trent Alexander-Arnold|RB','Ferland Mendy|LB','Éder Militão|CB'],
+        mid:['Aurélien Tchouaméni|DM','Federico Valverde|CM','Jude Bellingham|AM','Eduardo Camavinga|CM','Arda Güler|AM'],
+        fwd:['Vinícius Júnior|LW','Kylian Mbappé|ST','Rodrygo|RW','Endrick|ST','Brahim Díaz|RW']
+      },
+      'Real Sociedad': {
+        gk:['Álex Remiro|GK','Unai Marrero|GK'],
+        def:['Aihen Muñoz|LB','Igor Zubeldia|CB','Jon Martín|CB','Jon Aramburu|RB','Jon Pacheco|CB','Álvaro Odriozola|RB'],
+        mid:['Yangel Herrera|DM','Beñat Turrientes|CM','Carlos Soler|AM','Luka Sucic|CM','Arsen Zakharyan|AM'],
+        fwd:['Takefusa Kubo|RW','Mikel Oyarzabal|ST','Gonçalo Guedes|LW','Ander Barrenetxea|LW','Orri Óskarsson|ST']
+      },
+      'Sevilla FC': {
+        gk:['Odisseas Vlachodimos|GK','Fran González|GK'],
+        def:['Gabriel Suazo|LB','Fábio Cardoso|CB','Marcão|CB','José Ángel Carmona|RB','Andrés Castrín|CB','Enrique Salas|CB'],
+        mid:['Lucien Agoumé|DM','Youssouf Fofana|CM','Jon Guridi|CM','Manu Bueno|AM','Giorgi Kochorashvili|CM'],
+        fwd:['Chidera Ejuke|LW','Lucas Stassin|ST','Felix Correia|RW','Isaac Romero|ST','Alfonso González|LW']
+      },
+      'Valencia CF': {
+        gk:['Stole Dimitrievski|GK','Cristian Rivero|GK'],
+        def:['José Gayà|LB','Mouctar Diakhaby|CB','César Tárrega|CB','Dimitri Foulquier|RB','Copete|CB','Jesús Vázquez|LB'],
+        mid:['Guido Rodríguez|DM','Javi Guerra|CM','Harvey Elliott|AM','Filip Ugrinic|CM','Pepelu|CM'],
+        fwd:['Arnaut Danjuma|LW','Hugo Duro|ST','Diego López|RW','Luis Rioja|LW','Umar Sadiq|ST']
+      },
+      'Villarreal CF': {
+        gk:['Luiz Júnior|GK','Péter Gulácsi|GK'],
+        def:['Sergi Cardona|LB','Logan Costa|CB','Juan Foyth|CB','Alex Freeman|RB','Renato Veiga|LB','Santiago Mouriño|CB'],
+        mid:['Pape Gueye|DM','Santi Comesaña|CM','Alberto Moleiro|AM','Nathan Saliba|CM','Alassane Diatta|CM'],
+        fwd:['Ayoze Pérez|LW','Georges Mikautadze|ST','Gerard Moreno|RW','Tajon Buchanan|RW','Tani Oluwaseyi|ST']
+      }
+    };
+
+    const teamBaseRatings = {
+      'Arsenal':89,'Aston Villa':83,'AFC Bournemouth':80,'Brentford':80,'Brighton & Hove Albion':82,'Chelsea':87,'Coventry City':76,'Crystal Palace':82,'Everton':79,'Fulham':80,'Hull City':74,'Ipswich Town':77,'Leeds United':78,'Liverpool':90,'Manchester City':91,'Manchester United':86,'Newcastle United':86,'Nottingham Forest':82,'Sunderland':77,'Tottenham Hotspur':86,
+      'Athletic Club':83,'Atlético de Madrid':89,'CA Osasuna':79,'Celta de Vigo':80,'Deportivo Alavés':77,'Elche CF':76,'FC Barcelona':91,'Getafe CF':78,'Levante UD':76,'Málaga CF':75,'Racing Santander':76,'Rayo Vallecano':79,'RC Deportivo':77,'RCD Espanyol':78,'Real Betis':84,'Real Madrid':92,'Real Sociedad':83,'Sevilla FC':82,'Valencia CF':82,'Villarreal CF':86
+    };
+    const starPlayerRatings = {
+      'Kylian Mbappé':98,'Vinícius Júnior':96,'Erling Haaland':96,'Jude Bellingham':95,'Thibaut Courtois':95,'Bukayo Saka':93,'Mohamed Salah':93,'Lamine Yamal':94,'Pedri':93,'Raphinha':93,'Federico Valverde':94,'Julián Álvarez':92,'Jan Oblak':93,'Rodri':94,'Virgil van Dijk':93,'Alisson Becker':93,'Phil Foden':92,'Harry Kane':94,'Nico Williams':92,'Martin Odegaard':92,'Declan Rice':92,'Bruno Fernandes':91,'Cole Palmer':92,'Alexander Isak':92,'Florian Wirtz':93,'Takefusa Kubo':90,'Mikel Oyarzabal':90,'Antony':88,'Antoine Griezmann':91
+    };
+
+    // Portrait URLs are loaded from their image hosts. If one fails, a clean player silhouette fallback is shown.
+    // Photo sources: Soccerzz (Maldini), BookingAgentInfo (Vieira), CeroaCero (Bellingham/Haaland), ESPN (Messi/Ronaldo), Wikimedia Commons (Casillas).
+    const playerCards = {
+      maldini: { name:'M. Maldini', lookup:'Paolo Maldini', rating:97, pos:'CB', flag:'🇮🇹', tier:'epic', image:'https://www.soccerzz.com/img/planteis/new/72/03/27203_paolo_maldini_20250423084320.jpg', fallback:'👤' },
+      vieira: { name:'P. Vieira', lookup:'Patrick Vieira', rating:98, pos:'DMF', flag:'🇫🇷', tier:'epic', image:'https://bookingagentinfo.com/wp-content/uploads/2024/10/Patrick-Vieira-1-1024x1024.jpg', fallback:'👤' },
+      casillas: { name:'I. Casillas', lookup:'Iker Casillas', rating:96, pos:'GK', flag:'🇪🇸', tier:'epic', image:'https://commons.wikimedia.org/wiki/Special:FilePath/Iker_Casillas_Eurocopa.jpg', fallback:'🧤' },
+      bellingham: { name:'J. Bellingham', rating:93, pos:'AMF', flag:'🏴', tier:'rare', image:'https://www.ceroacero.es/img/jogadores/new/75/32/737532_jude_bellingham_20240809101052.png', fallback:'👤' },
+      haaland: { name:'E. Haaland', rating:94, pos:'CF', flag:'🇳🇴', tier:'rare', image:'https://www.ceroacero.es/img/jogadores/new/27/41/512741_erling_haaland_20251110124706.png', fallback:'👤' },
+      messi: { name:'L. Messi', rating:94, pos:'RWF', flag:'🇦🇷', tier:'rare', image:'https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p158023.png?padding=0.7', fallback:'👤' },
+      ronaldo: { name:'C. Ronaldo', rating:85, pos:'CF', flag:'🇵🇹', tier:'normal', image:'https://a.espncdn.com/photo/2024/0605/r1342113_864x1295_2-3.jpg?h=110&transparent=true&w=110', fallback:'👤' }
+    };
+
+    const packPools = {
+      normal: [
+        { ...playerCards.ronaldo, rating:82, name:'C. Ronaldo' },
+        { ...playerCards.bellingham, rating:85, name:'J. Bellingham' },
+        { ...playerCards.haaland, rating:85, name:'E. Haaland' },
+        { ...playerCards.messi, rating:84, name:'L. Messi' }
+      ],
+      rare: [
+        { ...playerCards.bellingham, rating:92 },
+        { ...playerCards.haaland, rating:94 },
+        { ...playerCards.messi, rating:93 },
+        { ...playerCards.ronaldo, rating:91 }
+      ],
+      epic: [playerCards.maldini, playerCards.vieira, playerCards.casillas]
+    };
+
+    let activeLeague = 'Premier League';
+    let pendingClub = null;
+    let selectionReturn = 'home';
+    let currentView = 'home';
+    let toastTimer = null;
+    let gameState = { club:null, teamName:'', manager:'', formation:'4-3-3', coins:0, xp:0, welcomeGiftClaimed:false, squadLayouts:{}, redeemedCodes:[] };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('pds-save-v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') gameState = { ...gameState, ...parsed };
+          if (!Array.isArray(gameState.redeemedCodes)) gameState.redeemedCodes = [];
+        }
+      } catch (err) {
+        console.warn('Save data could not be loaded:', err);
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem('pds-save-v1', JSON.stringify(gameState)); }
+      catch (err) { console.warn('Save data could not be saved:', err); }
+    }
+    function setLeague(league) {
+      activeLeague = league;
+      document.querySelectorAll('.league-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.league === league));
+      renderTeams();
+    }
+    function renderTeams() {
+      const grid = document.getElementById('teamGrid');
+      if (!grid) return;
+      const query = (document.getElementById('teamSearch')?.value || '').trim().toLowerCase();
+      const list = clubs.filter(club => club.league === activeLeague && club.name.toLowerCase().includes(query));
+      grid.innerHTML = list.map(club => `
+        <button class="team-card ${pendingClub?.name === club.name ? 'selected' : ''}" onclick="selectClub('${club.name.replace(/'/g, "\\'")}')">
+          <span class="team-crest">${club.short}</span>
+          <span class="team-info"><strong>${club.name}</strong><small>${club.league}</small></span>
+        </button>`).join('');
+      if (!list.length) grid.innerHTML = '<p class="muted">No clubs match that search.</p>';
+    }
+    function selectClub(name) {
+      pendingClub = clubs.find(club => club.name === name) || null;
+      document.getElementById('selectedTeamLabel').textContent = pendingClub ? pendingClub.name : 'None selected';
+      document.getElementById('confirmTeamBtn').disabled = !pendingClub;
+      renderTeams();
+    }
+    function openTeamSelection(returnTo = 'home') {
+      selectionReturn = returnTo;
+      pendingClub = gameState.club ? clubs.find(c => c.name === gameState.club.name) || null : null;
+      document.getElementById('gameShell').classList.add('hidden');
+      document.getElementById('teamSelectView').classList.remove('hidden');
+      document.getElementById('selectedTeamLabel').textContent = pendingClub ? pendingClub.name : 'None selected';
+      document.getElementById('confirmTeamBtn').disabled = !pendingClub;
+      document.getElementById('teamSearch').value = '';
+      setLeague('Premier League');
+    }
+    function confirmTeam() {
+      if (!pendingClub) return;
+      gameState.club = { ...pendingClub };
+      if (!gameState.teamName) gameState.teamName = pendingClub.name;
+      saveState();
+      document.getElementById('teamSelectView').classList.add('hidden');
+      document.getElementById('gameShell').classList.remove('hidden');
+      updateHeader();
+      if (selectionReturn === 'myTeam') {
+        showView('myTeam');
+      } else {
+        showView('home');
+      }
+    }
+    function updateHeader() {
+      document.getElementById('coinCount').textContent = gameState.coins;
+      document.getElementById('xpCount').textContent = gameState.xp;
+      document.getElementById('myTeamClubName').textContent = gameState.club?.name || 'Choose a club';
+      document.getElementById('myTeamLeague').textContent = (gameState.club?.league || 'YOUR LEAGUE').toUpperCase();
+      document.getElementById('myTeamCrest').textContent = gameState.club?.short || 'PD';
+      const teamNameInput = document.getElementById('teamNameInput');
+      if (teamNameInput) teamNameInput.value = gameState.teamName || (gameState.club?.name || '');
+      const managerInput = document.getElementById('managerInput');
+      if (managerInput) managerInput.value = gameState.manager || '';
+      const formationSelect = document.getElementById('formationSelect');
+      if (formationSelect) formationSelect.value = gameState.formation || '4-3-3';
+      document.getElementById('welcomeGiftBtn').textContent = gameState.welcomeGiftClaimed ? 'Claimed' : 'Claim';
+      document.getElementById('welcomeGiftBtn').disabled = gameState.welcomeGiftClaimed;
+      document.getElementById('welcomeGiftBtn').classList.toggle('claimed-btn', gameState.welcomeGiftClaimed);
+      document.getElementById('missionFooter').textContent = gameState.welcomeGiftClaimed ? 'Welcome Gift claimed. More missions will be added later.' : 'You have 1 mission available.';
+      renderMyTeamSquad();
+    }
+    function showView(view) {
+      currentView = view;
+      const viewIds = ['home','myTeam','shop','missions','coming','work'];
+      viewIds.forEach(id => document.getElementById(id + 'View').classList.toggle('hidden', id !== view));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === view));
+      if (view === 'myTeam' || view === 'missions') updateHeader();
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    function showComing(title, icon, description) {
+      document.getElementById('comingTitle').textContent = title;
+      document.getElementById('comingIcon').textContent = icon;
+      document.getElementById('comingDescription').textContent = description;
+      showView('coming');
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      const navKey = title.toLowerCase();
+      document.querySelector(`.nav-btn[data-nav="${navKey}"]`)?.classList.add('active');
+    }
+    const portraitCache = new Map();
+    const portraitStoragePrefix = 'pds-player-portrait-v2:';
+    const portraitQueue = [];
+    let portraitJobsRunning = 0;
+    function queuePortraitJob(job) {
+      return new Promise((resolve, reject) => {
+        portraitQueue.push({ job, resolve, reject });
+        runPortraitQueue();
+      });
+    }
+    function runPortraitQueue() {
+      while (portraitJobsRunning < 2 && portraitQueue.length) {
+        const task = portraitQueue.shift();
+        portraitJobsRunning++;
+        Promise.resolve().then(task.job).then(task.resolve, task.reject).finally(() => {
+          portraitJobsRunning--;
+          runPortraitQueue();
+        });
+      }
+    }
+    function readSavedPortrait(name) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(portraitStoragePrefix + name) || 'null');
+        if (saved && saved.url && saved.savedAt && Date.now() - saved.savedAt < 1000 * 60 * 60 * 24 * 14) return saved.url;
+      } catch (_) {}
+      return null;
+    }
+    function savePortrait(name, url) {
+      if (!url) return;
+      try { localStorage.setItem(portraitStoragePrefix + name, JSON.stringify({ url, savedAt:Date.now() })); } catch (_) {}
+    }
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function nameInitials(name) {
+      return String(name).split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join('').toUpperCase();
+    }
+    function stableRating(name, clubName, index) {
+      if (starPlayerRatings[name]) return starPlayerRatings[name];
+      const base = teamBaseRatings[clubName] || 78;
+      const hash = Array.from(name).reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+      const variation = ((hash + index * 7) % 9) - 4;
+      return Math.max(65, Math.min(97, base + variation));
+    }
+    function makeClubPlayers(clubName) {
+      const data = squadData[clubName];
+      if (!data) return null;
+      let index = 0;
+      const buildGroup = group => (data[group] || []).map(raw => {
+        const [name, pos] = raw.split('|');
+        const player = { name, pos:pos || group.toUpperCase(), rating:stableRating(name,clubName,index++), club:clubName };
+        return player;
+      });
+      return { gk:buildGroup('gk'), def:buildGroup('def'), mid:buildGroup('mid'), fwd:buildGroup('fwd') };
+    }
+    function squadLayoutKey(clubName = gameState.club?.name, formation = gameState.formation || '4-3-3') {
+      return `${clubName || 'no-club'}::${formation}`;
+    }
+    function getLineupForFormation(squad, formation) {
+      const GK = squad.gk[0];
+      const D = squad.def;
+      const M = squad.mid;
+      const F = squad.fwd;
+      const rows = [];
+      if (formation === '4-2-3-1') {
+        rows.push([{p:F[1],pos:'ST',r:1,c:3}]);
+        rows.push([{p:F[0],pos:'LW',r:2,c:2},{p:M[2],pos:'CAM',r:2,c:3},{p:F[2],pos:'RW',r:2,c:4}]);
+        rows.push([{p:M[0],pos:'DM',r:3,c:2},{p:M[1],pos:'DM',r:3,c:4}]);
+        rows.push([{p:D[0],pos:'LB',r:4,c:1},{p:D[1],pos:'CB',r:4,c:2},{p:D[2],pos:'CB',r:4,c:3},{p:D[3],pos:'RB',r:4,c:4}]);
+        rows.push([{p:GK,pos:'GK',r:5,c:3}]);
+      } else if (formation === '3-5-2') {
+        rows.push([{p:F[0],pos:'CF',r:1,c:2},{p:F[1],pos:'CF',r:1,c:4}]);
+        rows.push([{p:F[2],pos:'LM',r:2,c:1},{p:M[0],pos:'CM',r:2,c:2},{p:M[1],pos:'CM',r:2,c:3},{p:M[2],pos:'CM',r:2,c:4},{p:M[3],pos:'RM',r:2,c:5}]);
+        rows.push([{p:D[0],pos:'CB',r:3,c:2},{p:D[1],pos:'CB',r:3,c:3},{p:D[2],pos:'CB',r:3,c:4}]);
+        rows.push([{p:GK,pos:'GK',r:4,c:3}]);
+      } else if (formation === '4-4-2') {
+        rows.push([{p:F[0],pos:'CF',r:1,c:2},{p:F[1],pos:'CF',r:1,c:4}]);
+        rows.push([{p:F[2],pos:'LM',r:2,c:1},{p:M[0],pos:'CM',r:2,c:2},{p:M[1],pos:'CM',r:2,c:3},{p:M[2],pos:'RM',r:2,c:4}]);
+        rows.push([{p:D[0],pos:'LB',r:3,c:1},{p:D[1],pos:'CB',r:3,c:2},{p:D[2],pos:'CB',r:3,c:3},{p:D[3],pos:'RB',r:3,c:4}]);
+        rows.push([{p:GK,pos:'GK',r:4,c:3}]);
+      } else {
+        rows.push([{p:F[0],pos:'LW',r:1,c:2},{p:F[1],pos:'ST',r:1,c:3},{p:F[2],pos:'RW',r:1,c:4}]);
+        rows.push([{p:M[0],pos:'CM',r:2,c:2},{p:M[1],pos:'CM',r:2,c:3},{p:M[2],pos:'CM',r:2,c:4}]);
+        rows.push([{p:D[0],pos:'LB',r:3,c:1},{p:D[1],pos:'CB',r:3,c:2},{p:D[2],pos:'CB',r:3,c:3},{p:D[3],pos:'RB',r:3,c:4}]);
+        rows.push([{p:GK,pos:'GK',r:4,c:3}]);
+      }
+
+      const placements = rows.flat();
+      const allPlayers = [...squad.gk,...squad.def,...squad.mid,...squad.fwd];
+      const starters = new Set(placements.map(item => item.p?.name).filter(Boolean));
+      let bench = allPlayers.filter(player => !starters.has(player.name)).slice(0,7);
+
+      // Reapply saved swaps for this club and formation without disturbing the default lineup.
+      const defaults = [...placements.map(item => item.p), ...bench];
+      const savedNames = gameState.squadLayouts?.[squadLayoutKey()];
+      if (Array.isArray(savedNames) && savedNames.length === defaults.length) {
+        const byName = new Map(allPlayers.map(player => [player.name, player]));
+        const savedPlayers = savedNames.map(name => byName.get(name));
+        const allValid = savedPlayers.every(Boolean);
+        const allUnique = new Set(savedNames).size === defaults.length;
+        if (allValid && allUnique) {
+          placements.forEach((item, index) => { item.p = savedPlayers[index]; });
+          bench = savedPlayers.slice(placements.length);
+        }
+      }
+      const currentStarters = new Set(placements.map(item => item.p?.name).filter(Boolean));
+      return { placements, bench, starters:currentStarters };
+    }
+    function squadCardHTML(player, displayPos, bench = false, slotIndex = 0) {
+      const photoName = escapeHTML(player.name);
+      const label = escapeHTML(player.name);
+      return `<div class="squad-player-card ${bench ? 'bench-player-card' : ''}" data-squad-slot="${slotIndex}" draggable="true" role="button" tabindex="0" aria-label="${label}, ${displayPos || player.pos}. Drag or select to swap players." title="Hold and drag onto another player to swap">
+        <div class="squad-card-photo" data-portrait-name="${photoName}"><span class="portrait-initials">${escapeHTML(nameInitials(player.name))}</span></div>
+        <span class="squad-card-rating">${player.rating}</span><span class="squad-card-position">${escapeHTML(displayPos || player.pos)}</span>
+        <span class="squad-card-club">${escapeHTML(gameState.club?.short || '')}</span>
+        <span class="squad-card-name">${label}</span>
+      </div>`;
+    }
+    function normaliseImageText(value) {
+      return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+        .replace(/[^a-z0-9]+/g,' ').trim();
+    }
+    function portraitTitleScore(title, name) {
+      const wanted = normaliseImageText(name).split(/\s+/).filter(Boolean);
+      const actual = normaliseImageText(title).split(/\s+/).filter(Boolean);
+      if (!wanted.length || !actual.length) return 0;
+      const matched = wanted.filter(word => actual.includes(word)).length;
+      const fullMatch = actual.join(' ').includes(wanted.join(' ')) || wanted.join(' ').includes(actual.join(' '));
+      return matched + (fullMatch ? 5 : 0);
+    }
+    async function fetchPortraitJSON(url) {
+      const response = await fetch(url, { headers:{ 'Accept':'application/json' }, mode:'cors', cache:'force-cache' });
+      if (!response.ok) throw new Error(`Portrait lookup returned ${response.status}`);
+      return response.json();
+    }
+    async function findPlayerPortrait(name) {
+      if (!name) return null;
+      if (portraitCache.has(name)) return portraitCache.get(name);
+      const saved = readSavedPortrait(name);
+      if (saved) {
+        portraitCache.set(name, Promise.resolve(saved));
+        return saved;
+      }
+      const pending = queuePortraitJob(async () => {
+        const words = normaliseImageText(name).split(/\s+/).filter(Boolean);
+        const unwanted = /\b(logo|badge|crest|shirt|kit|stadium|poster|collage|montage|drawing|illustration|figurine|statue|video game|trading card|panini|fifa card|efootball)\b/i;
+        const minScore = Math.max(1, Math.ceil(words.length * 0.5));
+        // First try the direct Wikipedia page summary endpoint. It is simpler and often
+        // returns a usable portrait even when the search API title ranking is too strict.
+        try {
+          const title = String(name).trim().replace(/\\s+/g, '_');
+          const summary = await fetchPortraitJSON(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+          const directImage = summary?.thumbnail?.source || summary?.originalimage?.source || null;
+          if (directImage) {
+            savePortrait(name, directImage);
+            return directImage;
+          }
+        } catch (error) { console.warn('Direct Wikipedia portrait lookup failed:', name, error); }
+        // Search broadly, then rank results by how closely the page title matches the player's full name.
+        try {
+          const params = new URLSearchParams({
+            action:'query', generator:'search', gsrsearch:name, gsrnamespace:'0', gsrlimit:'12',
+            prop:'pageimages', piprop:'thumbnail', pithumbsize:'640', format:'json', origin:'*'
+          });
+          const payload = await fetchPortraitJSON(`https://en.wikipedia.org/w/api.php?${params.toString()}`);
+          const pages = Object.values(payload?.query?.pages || {})
+            .filter(page => page.thumbnail?.source && portraitTitleScore(page.title,name) >= minScore)
+            .sort((a,b) => portraitTitleScore(b.title,name)-portraitTitleScore(a.title,name));
+          if (pages[0]?.thumbnail?.source) {
+            savePortrait(name,pages[0].thumbnail.source);
+            return pages[0].thumbnail.source;
+          }
+        } catch (error) { console.warn('Wikipedia portrait lookup failed:',name,error); }
+        // Wikimedia Commons fallback: the previous exact-phrase search missed many player image filenames.
+        try {
+          const params = new URLSearchParams({
+            action:'query', generator:'search', gsrsearch:`${name} football`, gsrnamespace:'6', gsrlimit:'35',
+            prop:'imageinfo', iiprop:'url', iiurlwidth:'640', format:'json', origin:'*'
+          });
+          const payload = await fetchPortraitJSON(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+          const pages = Object.values(payload?.query?.pages || {})
+            .filter(page => page.imageinfo?.[0]?.thumburl && !unwanted.test(page.title || '') && portraitTitleScore(page.title,name) >= minScore)
+            .sort((a,b) => portraitTitleScore(b.title,name)-portraitTitleScore(a.title,name));
+          const url = pages[0]?.imageinfo?.[0]?.thumburl || null;
+          if (url) savePortrait(name,url);
+          return url;
+        } catch (error) { console.warn('Commons portrait lookup failed:',name,error); return null; }
+      }).catch(error => { console.warn('Player portrait lookup failed:',name,error); return null; });
+      portraitCache.set(name,pending);
+      return pending;
+    }
+    async function appendPortrait(holder,name) {
+      const url = await findPlayerPortrait(name);
+      if (!url || !holder.isConnected || holder.querySelector('img')) return;
+      const image = document.createElement('img');
+      image.alt = name;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      image.style.position = 'absolute';
+      image.style.inset = '0';
+      image.style.width = '100%';
+      image.style.height = '100%';
+      image.style.objectFit = 'cover';
+      image.style.objectPosition = '50% 22%';
+      image.style.zIndex = '1';
+      image.onload = () => holder.querySelector('.portrait-initials')?.remove();
+      image.onerror = () => image.remove();
+      holder.appendChild(image);
+      if (image.complete && image.naturalWidth > 0) holder.querySelector('.portrait-initials')?.remove();
+    }
+    async function loadSquadPortraits(root) {
+      if (!root) return;
+      const holders = Array.from(root.querySelectorAll('[data-portrait-name]'));
+      await Promise.all(holders.map(holder => appendPortrait(holder,holder.dataset.portraitName)));
+    }
+    async function loadPlayerCardPortraits(root) {
+      if (!root) return;
+      const images = Array.from(root.querySelectorAll('[data-card-portrait]'));
+      await Promise.all(images.map(async image => {
+        const url = await findPlayerPortrait(image.dataset.cardPortrait);
+        if (!url || !image.isConnected) return;
+        image.onload = () => {
+          image.style.display = 'block';
+          const fallback = image.parentElement?.querySelector('.card-fallback');
+          if (fallback) fallback.style.display = 'none';
+        };
+        image.onerror = () => {
+          image.style.display = 'none';
+          const fallback = image.parentElement?.querySelector('.card-fallback');
+          if (fallback) fallback.style.display = 'grid';
+        };
+        image.src = url;
+        image.style.display = 'block';
+        if (image.complete && image.naturalWidth > 0) {
+          const fallback = image.parentElement?.querySelector('.card-fallback');
+          if (fallback) fallback.style.display = 'none';
+        }
+      }));
+    }
+    function renderLegendPreview() {
+      const root = document.getElementById('legendPreviewCards');
+      if (!root) return;
+      root.innerHTML = [playerCards.vieira, playerCards.maldini, playerCards.casillas].map(card => makePlayerCard(card,{small:true})).join('');
+      loadPlayerCardPortraits(root);
+    }
+    let selectedSquadSlot = null;
+    let touchSquadDrag = null;
+    let suppressSquadClickUntil = 0;
+    let squadPointerHandlersInstalled = false;
+
+    function clearSquadSelection() {
+      selectedSquadSlot = null;
+      document.querySelectorAll('[data-squad-slot].is-selected').forEach(card => card.classList.remove('is-selected'));
+    }
+    function markSquadSelection(slot) {
+      clearSquadSelection();
+      selectedSquadSlot = slot;
+      document.querySelector(`[data-squad-slot="${slot}"]`)?.classList.add('is-selected');
+    }
+    function getSquadSlotCard(target) {
+      return target instanceof Element ? target.closest('[data-squad-slot]') : null;
+    }
+    function swapSquadPlayers(slotA, slotB) {
+      const from = Number(slotA);
+      const to = Number(slotB);
+      if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return;
+      const squad = makeClubPlayers(gameState.club?.name);
+      if (!squad) return;
+      const formation = gameState.formation || '4-3-3';
+      const { placements, bench } = getLineupForFormation(squad, formation);
+      const playerOrder = [...placements.map(item => item.p), ...bench].map(player => player?.name);
+      if (from < 0 || to < 0 || from >= playerOrder.length || to >= playerOrder.length) return;
+      [playerOrder[from], playerOrder[to]] = [playerOrder[to], playerOrder[from]];
+      if (!gameState.squadLayouts || typeof gameState.squadLayouts !== 'object') gameState.squadLayouts = {};
+      gameState.squadLayouts[squadLayoutKey()] = playerOrder;
+      saveState();
+      clearSquadSelection();
+      renderMyTeamSquad();
+      showToast('Players swapped!');
+    }
+    function handleSquadCardClick(event) {
+      const card = getSquadSlotCard(event.target);
+      if (!card || Date.now() < suppressSquadClickUntil) return;
+      const slot = Number(card.dataset.squadSlot);
+      if (!Number.isInteger(slot)) return;
+      if (selectedSquadSlot === null) {
+        markSquadSelection(slot);
+        showToast('Player selected. Choose another player to swap.');
+      } else if (selectedSquadSlot === slot) {
+        clearSquadSelection();
+      } else {
+        swapSquadPlayers(selectedSquadSlot, slot);
+      }
+    }
+    function installSquadSwapHandlers() {
+      const roots = [document.getElementById('pitchLineup'), document.getElementById('benchCards')].filter(Boolean);
+      roots.forEach(root => {
+        root.onclick = handleSquadCardClick;
+        root.ondragstart = event => {
+          const card = getSquadSlotCard(event.target);
+          if (!card) return;
+          clearSquadSelection();
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', card.dataset.squadSlot);
+          card.classList.add('is-dragging');
+        };
+        root.ondragover = event => {
+          if (getSquadSlotCard(event.target)) {
+            event.preventDefault();
+            if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+          }
+        };
+        root.ondragenter = event => {
+          const card = getSquadSlotCard(event.target);
+          if (card) card.classList.add('drop-target');
+        };
+        root.ondragleave = event => {
+          const card = getSquadSlotCard(event.target);
+          if (card && !card.contains(event.relatedTarget)) card.classList.remove('drop-target');
+        };
+        root.ondrop = event => {
+          const card = getSquadSlotCard(event.target);
+          if (!card) return;
+          event.preventDefault();
+          const from = event.dataTransfer?.getData('text/plain');
+          const to = card.dataset.squadSlot;
+          document.querySelectorAll('.drop-target,.is-dragging').forEach(node => node.classList.remove('drop-target','is-dragging'));
+          if (from !== '' && from != null) swapSquadPlayers(from, to);
+        };
+        root.ondragend = () => {
+          document.querySelectorAll('.drop-target,.is-dragging').forEach(node => node.classList.remove('drop-target','is-dragging'));
+        };
+        root.onkeydown = event => {
+          if ((event.key === 'Enter' || event.key === ' ') && getSquadSlotCard(event.target)) {
+            event.preventDefault();
+            handleSquadCardClick(event);
+          }
+        };
+      });
+
+      if (squadPointerHandlersInstalled) return;
+      squadPointerHandlersInstalled = true;
+      document.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch') return;
+        const card = getSquadSlotCard(event.target);
+        if (!card) return;
+        touchSquadDrag = { pointerId:event.pointerId, from:card.dataset.squadSlot, x:event.clientX, y:event.clientY, card, dragging:false, timer:null, target:card };
+        touchSquadDrag.timer = window.setTimeout(() => {
+          if (!touchSquadDrag) return;
+          touchSquadDrag.dragging = true;
+          touchSquadDrag.card.classList.add('is-dragging');
+          suppressSquadClickUntil = Date.now() + 700;
+        }, 230);
+      }, { passive:true });
+      document.addEventListener('pointermove', event => {
+        if (!touchSquadDrag || event.pointerId !== touchSquadDrag.pointerId) return;
+        if (!touchSquadDrag.dragging) {
+          const distance = Math.hypot(event.clientX - touchSquadDrag.x, event.clientY - touchSquadDrag.y);
+          if (distance > 10) {
+            window.clearTimeout(touchSquadDrag.timer);
+            touchSquadDrag = null;
+          }
+          return;
+        }
+        event.preventDefault();
+        const underPointer = document.elementFromPoint(event.clientX, event.clientY);
+        const targetCard = getSquadSlotCard(underPointer);
+        if (touchSquadDrag.target && touchSquadDrag.target !== touchSquadDrag.card) touchSquadDrag.target.classList.remove('drop-target');
+        touchSquadDrag.target = targetCard || null;
+        if (targetCard && targetCard !== touchSquadDrag.card) targetCard.classList.add('drop-target');
+      }, { passive:false });
+      const finishTouchDrag = event => {
+        if (!touchSquadDrag || event.pointerId !== touchSquadDrag.pointerId) return;
+        const drag = touchSquadDrag;
+        window.clearTimeout(drag.timer);
+        touchSquadDrag = null;
+        if (drag.dragging) {
+          const underPointer = document.elementFromPoint(event.clientX, event.clientY);
+          const targetCard = getSquadSlotCard(underPointer) || drag.target;
+          suppressSquadClickUntil = Date.now() + 700;
+          drag.card.classList.remove('is-dragging');
+          document.querySelectorAll('.drop-target').forEach(node => node.classList.remove('drop-target'));
+          if (targetCard && targetCard !== drag.card) swapSquadPlayers(drag.from, targetCard.dataset.squadSlot);
+        }
+      };
+      document.addEventListener('pointerup', finishTouchDrag);
+      document.addEventListener('pointercancel', finishTouchDrag);
+    }
+
+    function renderMyTeamSquad() {
+      const pitch = document.getElementById('pitchLineup');
+      const benchRoot = document.getElementById('benchCards');
+      if (!pitch || !benchRoot) return;
+      const clubName = gameState.club?.name;
+      const squad = clubName ? makeClubPlayers(clubName) : null;
+      if (!squad) {
+        pitch.innerHTML = '<div class="muted" style="grid-column:1/-1;align-self:center;text-align:center">Choose a club to load its squad.</div>';
+        benchRoot.innerHTML = '';
+        document.getElementById('teamOverall').textContent = '--';
+        document.getElementById('squadCount').textContent = '0';
+        return;
+      }
+      const formation = gameState.formation || '4-3-3';
+      const { placements, bench } = getLineupForFormation(squad, formation);
+      const maxRow = Math.max(...placements.map(item => item.r));
+      pitch.style.gridTemplateRows = `repeat(${maxRow}, minmax(0,1fr))`;
+      pitch.innerHTML = placements.map((item, index) => {
+        if (!item.p) return '';
+        const defenderClass = ['LB','CB','RB'].includes(item.pos) ? 'defender-slot' : '';
+        return `<div class="${defenderClass}" style="grid-row:${item.r};grid-column:${item.c}">${squadCardHTML(item.p,item.pos,false,index)}</div>`;
+      }).join('');
+      benchRoot.innerHTML = bench.map((player,index) => squadCardHTML(player,player.pos,true,placements.length+index)).join('');
+      document.getElementById('benchCount').textContent = `${bench.length} PLAYERS`;
+      document.getElementById('squadCount').textContent = String(Object.values(squad).reduce((n,group)=>n+group.length,0));
+      document.getElementById('formationLabel').textContent = formation;
+      document.getElementById('sidebarManager').textContent = gameState.manager || 'Not set';
+      const startingAverage = Math.round(placements.reduce((total,item)=>total+(item.p?.rating || 0),0) / Math.max(1,placements.length));
+      document.getElementById('teamOverall').textContent = startingAverage;
+      installSquadSwapHandlers();
+      loadSquadPortraits(pitch);
+      loadSquadPortraits(benchRoot);
+    }
+    function updateFormationPreview() { renderMyTeamSquad(); }
+    function autoBuildSquad() {
+      if (gameState.squadLayouts) delete gameState.squadLayouts[squadLayoutKey()];
+      saveState();
+      clearSquadSelection();
+      renderMyTeamSquad();
+      showToast('Default starting XI restored.');
+    }
+    function scrollToBench() {
+      document.getElementById('benchPanel')?.scrollIntoView({ behavior:'smooth', block:'center' });
+    }
+    function openTeamEditor() {
+      const body = `<div class="team-edit-form">
+        <div class="wide"><label class="field-label" for="teamNameInput">Team name</label><input id="teamNameInput" class="text-field" maxlength="24" value="${escapeHTML(gameState.teamName || gameState.club?.name || '')}" placeholder="Enter your team name"></div>
+        <div class="wide"><label class="field-label" for="managerInput">Manager name</label><input id="managerInput" class="text-field" maxlength="20" value="${escapeHTML(gameState.manager || '')}" placeholder="Enter manager name"></div>
+        <div class="wide"><label class="field-label" for="formationSelect">Formation</label><select id="formationSelect" class="select-field">
+          <option value="4-3-3" ${gameState.formation==='4-3-3'?'selected':''}>4-3-3 Attack</option>
+          <option value="4-2-3-1" ${gameState.formation==='4-2-3-1'?'selected':''}>4-2-3-1</option>
+          <option value="3-5-2" ${gameState.formation==='3-5-2'?'selected':''}>3-5-2</option>
+          <option value="4-4-2" ${gameState.formation==='4-4-2'?'selected':''}>4-4-2</option>
+        </select></div>
+      </div>
+      <p class="modal-note" style="margin:12px 0 0">Changing your formation rearranges the players shown on the pitch. Squad changes and transfers will be added in a later update.</p>`;
+      openModal('Team Editing',body,`<button class="secondary-btn" onclick="closeModal()">Cancel</button><button class="green-btn" onclick="saveTeamSettings()">Save changes</button><button class="secondary-btn" onclick="closeModal();openTeamSelection('myTeam')">Change club</button>`);
+    }
+
+    function saveTeamSettings() {
+      const name = document.getElementById('teamNameInput')?.value.trim() || '';
+      const manager = document.getElementById('managerInput')?.value.trim() || '';
+      if (!name) { showToast('Enter a team name first.'); return; }
+      gameState.teamName = name;
+      gameState.manager = manager;
+      gameState.formation = document.getElementById('formationSelect')?.value || '4-3-3';
+      saveState(); updateHeader();
+      closeModal();
+      showToast('Team settings saved!');
+    }
+    function claimWelcomeGift() {
+      if (gameState.welcomeGiftClaimed) return;
+      gameState.welcomeGiftClaimed = true;
+      gameState.coins += 100;
+      saveState(); updateHeader();
+      showToast('Welcome Gift claimed: +100 coins!');
+    }
+
+    function makePlayerCard(player, options = {}) {
+      const small = options.small ? 'small-card' : '';
+      const epicClass = player.tier === 'epic' ? 'epic-card' : '';
+      return `<div class="player-card ${epicClass} ${small}">
+        <div class="card-rating">${player.rating}</div><div class="card-pos">${player.pos}</div><div class="card-flag">${player.flag}</div>
+        <div class="card-fallback">${player.fallback || '👤'}</div>
+        <img class="card-photo" data-card-portrait="${escapeHTML(player.lookup || player.name)}" src="${player.image || ''}" alt="${escapeHTML(player.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <div class="card-bottom"><div class="card-name">${player.name}</div><div class="card-stars">★★★★★</div></div>
+      </div>`;
+    }
+    function renderHeroCards() {
+      const cards = [playerCards.maldini, playerCards.vieira, playerCards.casillas];
+      const root = document.getElementById('heroCards');
+      root.innerHTML = cards.map(card => makePlayerCard(card)).join('');
+      loadPlayerCardPortraits(root);
+    }
+    function openModal(title, body, actions = '') {
+      const root = document.getElementById('modalRoot');
+      root.classList.remove('hidden');
+      root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${title}</h2><button class="close-modal" onclick="closeModal()" aria-label="Close">×</button></div><div id="modalBody">${body}</div>${actions ? `<div id="modalActions" class="modal-actions">${actions}</div>` : ''}</div></div>`;
+    }
+    function closeModal() {
+      document.getElementById('modalRoot').classList.add('hidden');
+      document.getElementById('modalRoot').innerHTML = '';
+    }
+    function openEventDetails() {
+      const body = `<div class="purple-tag">Epic limited pack</div><p class="modal-note">The leaders who shaped their nations. National Guardians features Paolo Maldini, Patrick Vieira and Iker Casillas. The top possible rating in this pack is 98 OVR.</p><div class="modal-featured">${[playerCards.maldini,playerCards.vieira,playerCards.casillas].map(card => makePlayerCard(card)).join('')}</div><p class="modal-note">Drop rates: <strong>80% Normal</strong> (50–85), <strong>15% Rare</strong> (85–95), and <strong>5% Epic</strong> (95–98). No 99-rated player is in this pack.</p>`;
+      openModal('National Guardians', body, `<button class="secondary-btn" onclick="closeModal()">Close</button><button class="primary-btn" onclick="openPack()">Open Pack</button>`);
+      loadPlayerCardPortraits(document.getElementById('modalBody'));
+    }
+    function openPack() {
+      if ((Number(gameState.coins) || 0) < 100) { showToast('Not enough coins. You need 100 coins to open a pack.'); return; }
+      const body = `<div class="purple-tag">National Guardians • pack opening</div><p class="modal-note">This pack costs <strong>100 coins</strong>. The coins will be deducted when you confirm. Your pack has a 5% Epic chance.</p><div class="odds-list"><div class="odds-row"><div class="odds-left"><span class="tier-dot"></span>Normal • 50–85</div><strong>80%</strong></div><div class="odds-row"><div class="odds-left"><span class="tier-dot rare"></span>Rare • 85–95</div><strong>15%</strong></div><div class="odds-row"><div class="odds-left"><span class="tier-dot epic"></span>Epic • 95–98</div><strong>5%</strong></div></div>`;
+      openModal('Open National Guardians', body, `<button class="secondary-btn" onclick="closeModal()">Cancel</button><button class="primary-btn" onclick="revealPack()">Open Pack</button>`);
+    }
+    function revealPack() {
+      const body = document.getElementById('modalBody');
+      const actions = document.getElementById('modalActions');
+      if (!body || !actions) return;
+      if ((Number(gameState.coins) || 0) < 100) { closeModal(); showToast('Not enough coins. You need 100 coins to open a pack.'); return; }
+      gameState.coins = (Number(gameState.coins) || 0) - 100;
+      saveState();
+      updateHeader();
+      const roll = Math.random() * 100;
+      let tier, pool, range;
+      if (roll < 80) { tier = 'normal'; pool = packPools.normal; range = '50–85 OVR'; }
+      else if (roll < 95) { tier = 'rare'; pool = packPools.rare; range = '85–95 OVR'; }
+      else { tier = 'epic'; pool = packPools.epic; range = '95–98 OVR'; }
+      const player = pool[Math.floor(Math.random() * pool.length)];
+      actions.innerHTML = '';
+      body.innerHTML = `<div class="pack-tier-reveal ${tier}">
+        <div class="tier-kicker">National Guardians • tier reveal</div>
+        <div class="tier-orb" aria-hidden="true"></div>
+        <div class="tier-name">${tier.toUpperCase()}</div>
+        <div class="tier-range">${range}</div>
+      </div><p class="modal-note" style="text-align:center">Your player is being revealed next...</p>`;
+      window.setTimeout(() => {
+        if (!body.isConnected || !document.getElementById('modalRoot').contains(body)) return;
+        body.innerHTML = `<div class="pack-player-stage" style="text-align:center">
+          <div class="purple-tag">${tier.toUpperCase()} TIER PLAYER</div>
+          <div class="reveal-area">${makePlayerCard(player)}</div>
+          <h3 style="font:900 27px 'Barlow Condensed',Impact,sans-serif;margin:0">${player.name}</h3>
+          <p class="modal-note">${player.rating} OVR • ${player.pos} • ${tier[0].toUpperCase()+tier.slice(1)} card</p>
+        </div>`;
+        actions.innerHTML = `<button class="primary-btn" onclick="closeModal()">Done</button>`;
+        loadPlayerCardPortraits(body);
+      }, 1250);
+    }
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+    function openProfile() {
+      openModal('Club Profile', `<p class="modal-note">${gameState.teamName || gameState.club?.name || 'Your club'}${gameState.manager ? ` • Managed by ${gameState.manager}` : ''}</p><p class="modal-note">Your profile and online identity features will be expanded in a later update.</p>`, `<button class="primary-btn" onclick="closeModal()">Done</button>`);
+    }
+    function openInbox() {
+      openModal('Inbox', `<p class="modal-note">You are all caught up. New rewards and messages will appear here in a future update.</p>`, `<button class="primary-btn" onclick="closeModal()">Done</button>`);
+    }
+    function redeemSpecialCode() {
+      const field = document.getElementById('redeemCodeInput');
+      const code = (field?.value || '').trim().toUpperCase();
+      if (code !== 'SECRET-ADMIN-SPECIAL100') { showToast('Invalid redeem code.'); return; }
+      if (gameState.redeemedCodes.includes(code)) { showToast('This code has already been redeemed.'); return; }
+      gameState.coins = (Number(gameState.coins) || 0) + 10000;
+      gameState.redeemedCodes.push(code);
+      saveState(); updateHeader();
+      if (field) field.value = '';
+      showToast('Code redeemed successfully!');
+      const status = document.getElementById('redeemStatus');
+      if (status) status.textContent = 'Successfully redeemed. Your coins have been added.';
+    }
+    function openSettings() {
+      const redeemed = gameState.redeemedCodes.includes('SECRET-ADMIN-SPECIAL100');
+      openModal('Settings', `<p class="modal-note">Pro Online Football • 2027 Edition</p><div class="settings-block"><h3>REDEEM CODE</h3><p class="small-note">Enter a code to claim a reward. Each code can only be used once per save.</p><div class="redeem-row"><input id="redeemCodeInput" type="text" autocomplete="off" placeholder="Enter redeem code" maxlength="64" ${redeemed?'disabled':''}><button class="green-btn" onclick="redeemSpecialCode()" ${redeemed?'disabled':''}>Redeem</button></div><p id="redeemStatus" class="small-note">${redeemed?'This code has already been used on this save.':'Enter your code above to claim your reward.'}</p></div><div class="settings-block"><h3>SAVE DATA</h3><p class="small-note">Your club, team settings, coins and Welcome Gift progress are saved in this browser. Resetting the save removes your progress.</p></div>`, `<button class="secondary-btn" onclick="closeModal()">Close</button><button class="primary-btn" onclick="resetSave()">Reset Save</button>`);
+    }
+    function resetSave() {
+      try { localStorage.removeItem('pds-save-v1'); } catch (err) { console.warn(err); }
+      gameState = { club:null, teamName:'', manager:'', formation:'4-3-3', coins:0, xp:0, welcomeGiftClaimed:false, squadLayouts:{}, redeemedCodes:[] };
+      closeModal(); openTeamSelection('home'); showToast('Save reset. Choose your club to start again.');
+    }
+
+    function startGame() {
+      loadState();
+      renderHeroCards();
+      renderLegendPreview();
+      let percent = 0;
+      const percentLabel = document.getElementById('loadingPercent');
+      const status = document.getElementById('loadingStatus');
+      const ticker = window.setInterval(() => {
+        percent = Math.min(100, percent + 5);
+        percentLabel.textContent = percent + '%';
+        if (percent > 35) status.textContent = 'Preparing stadium';
+        if (percent > 70) status.textContent = 'Loading your dynasty';
+        if (percent >= 100) window.clearInterval(ticker);
+      }, 110);
+      window.setTimeout(() => {
+        document.getElementById('loadingScreen').classList.add('hidden');
+        if (gameState.club && clubs.some(c => c.name === gameState.club.name)) {
+          gameState.club = clubs.find(c => c.name === gameState.club.name);
+          document.getElementById('gameShell').classList.remove('hidden');
+          updateHeader(); showView('home');
+        } else {
+          openTeamSelection('home');
+        }
+      }, 2450);
+    }
+
+    document.addEventListener('DOMContentLoaded', startGame);
+  </script>
+</body>
+</html>
