@@ -2271,8 +2271,8 @@
       const list = clubs.filter(club => club.league === activeLeague && club.name.toLowerCase().includes(query));
 
       grid.innerHTML = list.map(club => `
-        <button class="team-card pendingClub?.name===club.name?'selected':''"data-club="{escapeHTML(club.name)}" onclick="selectClub(this.dataset.club)">
-          <span class="team-crest">club.short</span><spanclass="team-info"><strong>{escapeHTML(club.name)}</strong><small>${escapeHTML(club.league)}</small></span>
+        <button class="team-card ${pendingClub?.name===club.name?'selected':''}" data-club="${escapeHTML(club.name)}" onclick="selectClub(this.dataset.club)">
+          <span class="team-crest">${escapeHTML(club.short)}</span><span class="team-info"><strong>${escapeHTML(club.name)}</strong><small>${escapeHTML(club.league)}</small></span>
         </button>`).join('');
 
       if (!list.length) grid.innerHTML = '<p class="muted">No clubs match that search.</p>';
@@ -2526,7 +2526,7 @@
 
     function squadLayoutKey(clubName = gameState.club?.name, formation = gameState.formation || '4-3-3') {
 
-      return `clubName||'no-club'::{formation}`;
+      return `${clubName || 'no-club'}::${formation}`;
 
     }
 
@@ -2636,7 +2636,7 @@
       const position = escapeHTML(displayPos || player.pos || '');
       const rating = Number(player.rating) || 70;
       const clubCode = escapeHTML(gameState.club?.short || '');
-      return `<div class="squad-player-card bench?'bench-player-card':''"data-squad-slot="{slotIndex}" draggable="true" role="button" tabindex="0" aria-label="${label}, position.Dragorselecttoswapplayers."title="Holdanddragontoanotherplayertoswap"><divclass="squad-card-photo"data-portrait-name="{photoName}"><span class="portrait-initials">escapeHTML(nameInitials(player.name))</span></div><spanclass="squad-card-rating">{rating}</span><span class="squad-card-position">position</span><spanclass="squad-card-club">{clubCode}</span>
+      return `<div class="squad-player-card ${bench ? 'bench-player-card' : ''}" data-squad-slot="${slotIndex}" draggable="true" role="button" tabindex="0" aria-label="${label}, ${position}. Drag or select to swap players." title="Hold and drag onto another player to swap"><div class="squad-card-photo" data-portrait-name="${photoName}"><span class="portrait-initials">${escapeHTML(nameInitials(player.name))}</span></div><span class="squad-card-rating">${rating}</span><span class="squad-card-position">${position}</span><span class="squad-card-club">${clubCode}</span>
         <span class="squad-card-name">${label}</span>
       </div>`;
     }
@@ -3225,7 +3225,7 @@
 
         const defenderClass = ['LB','CB','RB'].includes(item.pos) ? 'defender-slot' : '';
 
-        return `<div class="${defenderClass}" style="grid-row:item.r;grid-column:{item.c}">${squadCardHTML(item.p,item.pos,false,index)}</div>`;
+        return `<div class="${defenderClass}" style="grid-row:${item.r};grid-column:${item.c}">${squadCardHTML(item.p,item.pos,false,index)}</div>`;
 
       }).join('');
 
@@ -3277,7 +3277,7 @@
 
       const body = `<div class="team-edit-form">
 
-        <div class="wide"><label class="field-label" for="teamNameInput">Team name</label><input id="teamNameInput" class="text-field" maxlength="24" value="escapeHTML(gameState.teamName||gameState.club?.name||'')"placeholder="Enteryourteamname"></div><divclass="wide"><labelclass="field-label"for="managerInput">Managername</label><inputid="managerInput"class="text-field"maxlength="20"value="{escapeHTML(gameState.manager || '')}" placeholder="Enter manager name"></div>
+        <div class="wide"><label class="field-label" for="teamNameInput">Team name</label><input id="teamNameInput" class="text-field" maxlength="24" value="${escapeHTML(gameState.teamName||gameState.club?.name||'')}" placeholder="Enter your team name"></div><div class="wide"><label class="field-label" for="managerInput">Manager name</label><input id="managerInput" class="text-field" maxlength="20" value="${escapeHTML(gameState.manager || '')}" placeholder="Enter manager name"></div>
 
         <div class="wide"><label class="field-label" for="formationSelect">Formation</label><select id="formationSelect" class="select-field">
 
@@ -3345,9 +3345,9 @@
 
       const epicClass = player.tier === 'epic' ? 'epic-card' : '';
 
-      return `<div class="player-card ${epicClass} small"><divclass="card-rating">{player.rating}</div><div class="card-pos">player.pos</div><divclass="card-flag">{player.flag || ''}</div>
+      return `<div class="player-card ${epicClass} ${small}"><div class="card-rating">${player.rating}</div><div class="card-pos">${escapeHTML(player.pos || '')}</div><div class="card-flag">${player.flag || ''}</div>
 
-        <div class="card-fallback">player.fallback||'👤'</div><imgclass="card-photo"data-card-portrait="{escapeHTML(player.lookup || player.name)}" src="player.image||''"alt="{escapeHTML(player.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <div class="card-fallback">${player.fallback || '👤'}</div><img class="card-photo" data-card-portrait="${escapeHTML(player.lookup || player.name)}" src="${player.image || ''}" alt="${escapeHTML(player.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
 
         <div class="card-bottom"><div class="card-name">${player.name}</div><div class="card-stars">★★★★★</div></div>
 
@@ -3373,7 +3373,7 @@
 
       root.classList.remove('hidden');
 
-      root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${title}</h2><button class="close-modal" onclick="closeModal()" aria-label="Close">×</button></div><div id="modalBody">body</div>{actions ? `<div id="modalActions" class="modal-actions">${actions}</div>` : ''}</div></div>`;
+      root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${title}</h2><button class="close-modal" onclick="closeModal()" aria-label="Close">×</button></div><div id="modalBody">${body}</div>${actions ? `<div id="modalActions" class="modal-actions">${actions}</div>` : ''}</div></div>`;
 
     }
 
@@ -3435,7 +3435,7 @@
 
       actions.innerHTML = '';
 
-      body.innerHTML = `<div class="pack-tier-reveal tier"><divclass="tier-kicker">NationalGuardians•tierreveal</div><divclass="tier-orb"aria-hidden="true"></div><divclass="tier-name">{tier.toUpperCase()}</div>
+      body.innerHTML = `<div class="pack-tier-reveal tier"><div class="tier-kicker">National Guardians · tier reveal</div><div class="tier-orb" aria-hidden="true"></div><div class="tier-name">${tier.toUpperCase()}</div>
 
         <div class="tier-range">${range}</div>
 
@@ -3449,7 +3449,7 @@
 
           <div class="purple-tag">${tier.toUpperCase()} TIER PLAYER</div>
 
-          <div class="reveal-area">makePlayerCard(player)</div><h3style="font:90027px'BarlowCondensed',Impact,sans-serif;margin:0">{player.name}</h3>
+          <div class="reveal-area">${makePlayerCard(player)}</div><h3 style="font:900 27px 'Barlow Condensed',Impact,sans-serif;margin:0">${escapeHTML(player.name)}</h3>
 
           <p class="modal-note">${player.rating} OVR • ${player.pos} • ${tier[0].toUpperCase()+tier.slice(1)} card</p>
 
@@ -3519,7 +3519,7 @@
 
       const redeemed = gameState.redeemedCodes.includes('SECRET-ADMIN-SPECIAL100');
 
-      openModal('Settings', `<p class="modal-note">Pro Online Football • 2027 Edition</p><div class="settings-block"><h3>REDEEM CODE</h3><p class="small-note">Enter a code to claim a reward. Each code can only be used once per save.</p><div class="redeem-row"><input id="redeemCodeInput" type="text" autocomplete="off" placeholder="Enter redeem code" maxlength="64" ${redeemed?'disabled':''}><button class="green-btn" onclick="redeemSpecialCode()" redeemed?'disabled':''>Redeem</button></div><pid="redeemStatus"class="small-note">{redeemed?'This code has already been used on this save.':'Enter your code above to claim your reward.'}</p></div><div class="settings-block"><h3>SAVE DATA</h3><p class="small-note">Your club, team settings, coins and Welcome Gift progress are saved in this browser. Resetting the save removes your progress.</p></div>`, `<button class="secondary-btn" onclick="closeModal()">Close</button><button class="primary-btn" onclick="resetSave()">Reset Save</button>`);
+      openModal('Settings', `<p class="modal-note">Pro Online Football • 2027 Edition</p><div class="settings-block"><h3>REDEEM CODE</h3><p class="small-note">Enter a code to claim a reward. Each code can only be used once per save.</p><div class="redeem-row"><input id="redeemCodeInput" type="text" autocomplete="off" placeholder="Enter redeem code" maxlength="64" ${redeemed?'disabled':''}><button class="green-btn" onclick="redeemSpecialCode()" ${redeemed?'disabled':''}>Redeem</button></div><p id="redeemStatus" class="small-note">${redeemed?'This code has already been used on this save.':'Enter your code above to claim your reward.'}</p></div><div class="settings-block"><h3>SAVE DATA</h3><p class="small-note">Your club, team settings, coins and Welcome Gift progress are saved in this browser. Resetting the save removes your progress.</p></div>`, `<button class="secondary-btn" onclick="closeModal()">Close</button><button class="primary-btn" onclick="resetSave()">Reset Save</button>`);
 
     }
 
@@ -3539,9 +3539,9 @@
 
       loadState();
 
-      renderHeroCards();
+      try { renderHeroCards(); } catch (err) { console.error('Player cards could not render:', err); }
 
-      renderLegendPreview();
+      try { renderLegendPreview(); } catch (err) { console.error('Legend preview could not render:', err); }
 
       let percent = 0;
 
@@ -3843,7 +3843,7 @@
         group.position.set(0,.36,0);scene.add(group);return group;
       }
       function createPlayer(info,team,index) {
-        const root=new THREE.Group();root.name=`${team}-index-{info.name}`;
+        const root=new THREE.Group();root.name=`${team}-${index}-${info.name}`;
         const club = team==='home' ? homeClub : awayClub;
         const palette = clubKit(club?.name);
         const kit = new THREE.MeshStandardMaterial({map:jerseyTexture(club?.name||'default'),roughness:.76,metalness:0});
@@ -4286,4 +4286,6 @@
 </body>
 
 </html> 
+
+
 
